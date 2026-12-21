@@ -1,0 +1,69 @@
+# VTuber Music
+
+特别鸣谢 Holodex 团队和社区。本脚本为独立项目。  
+Special thanks to the Holodex team and community. This is an independent project.
+
+[Holodex 官网 / Website](https://holodex.net/) · [GitHub · HolodexNet/Holodex](https://github.com/HolodexNet/Holodex) · [API 文档 / Docs](https://docs.holodex.net/) · [安装 / Install](../../README.md)
+
+**中文** | 一站式浏览 VTuber 音乐动态、艺人与发行，并播放音乐内容。适用于 Scripting；支持 iPhone/iPad 与 Mac（通过 Scripting 运行）。
+
+**English** | Browse VTuber music updates, artists and releases, and play music content in one place. Runs in Scripting on iPhone/iPad and Mac.
+
+## 第一次使用 / Quick start
+
+1. 在「主页」选择团体。如果看到「连接 Musicdex」，点击该入口按提示配置数据源，或切换到 Hololive 浏览公开发行信息。
+2. 在「艺人」选择一位歌手，或到「搜索」输入艺人名或曲名。
+3. 打开发行详情，选择可用的播放入口或音乐平台。收藏后可在「资料库」找到该条目。
+
+1. Choose an organization on Home. If you see **Connect Musicdex**, follow the setup prompt or switch to Hololive to browse public releases.
+2. Pick a performer in **Artists**, or use **Search** to look up an artist or title.
+3. Open a release and choose an available playback option or music service. Find saved items in **Library**.
+
+## 页面说明 / Pages
+
+### 主页 / Home
+浏览不同团体与艺人的音乐内容入口、最新音乐动态和推荐内容。点击曲目或内容卡片可进入播放界面；可使用底部标签切换主页面。
+
+Browse music entry points for groups and artists, recent updates and recommendations. Tap a track or content card to open playback. Use the bottom tabs to navigate.
+
+### 艺人 / Artists
+按团体浏览艺人名册与个人页面，查看艺人发行作品；音乐排行区可查看每月听众或原创曲播放趋势（数据源可用时）。
+
+Browse talent rosters and artist pages by organization, and explore releases. The music rankings section shows monthly listeners or original-song play trends when data is available.
+
+### 资料库 / Library
+查看已保存的音乐条目并继续播放。资料库数据保存在本机 Scripting 存储中。
+
+Review saved music entries and resume playback. Library data is stored locally by Scripting.
+
+### 搜索 / Search
+搜索艺人、歌曲与发行内容，打开匹配条目查看详情或播放。部分详情与平台链接依赖在线数据源。
+
+Search artists, songs and releases, then open a result for details or playback. Some details and platform links require online data sources.
+
+### 播放器 / Player
+播放支持的歌回、MV、歌曲或电台；可查看曲目信息及发行平台链接。实际播放能力取决于内容来源和网络可用性。
+
+Play supported karaoke streams, MVs, songs or radio, and view track details and release-platform links. Playback depends on source availability and network access.
+
+### 音乐动态排行与趋势 / Music Rankings & Trends
+按可用数据呈现艺人听众数或原创曲播放走势；图表数据可能异步加载并缓存，来源暂不可用时页面会显示提示。
+
+View artist listener counts or original-song play trends when data is available. Charts may load asynchronously and be cached; the page indicates when a source is unavailable.
+
+## 数据来源与隐私 / Data & Privacy
+
+应用从公开网页及服务获取目录、艺人资料和音乐链接；使用者的网络连接可能会向相关服务发送请求。请勿在截图或公开反馈中包含个人密钥。播放和部分功能需要联网。
+
+The app fetches catalogs, artist information and music links from public pages and services; network requests are made to the relevant services. Keep personal keys out of screenshots and public issue reports. Playback and some features require an internet connection.
+
+## 页面截图 / Screenshots
+
+Mac 窗口实拍 · Captured on Mac at 402 × 874 pt.
+
+<img src="screenshots/0.jpg" width="220" alt="主页 Home" />
+<img src="screenshots/1.jpg" width="220" alt="艺人 Artists" />
+<img src="screenshots/2.jpg" width="220" alt="资料库 Library" />
+<img src="screenshots/3.jpg" width="220" alt="搜索 Search" />
+<img src="screenshots/4.jpg" width="220" alt="艺人详情 Artist" />
+<img src="screenshots/5.jpg" width="220" alt="发行详情 Release" />
