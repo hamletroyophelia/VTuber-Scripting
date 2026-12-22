@@ -80,6 +80,12 @@ The embedded YouTube player supports foreground playback only. Switching apps, r
 
 首页可切换团体，默认 Hololive；出现「连接 Musicdex」时点击并按提示配置数据源。播放队列是临时待播列表，个人歌单是保存的曲目集合，两者入口分开。榜单依赖来源数据：月听众为时点值，原创播放趋势依赖已有观测；缺失或服务不可用会影响图表。内容和地区也会影响播放。
 
+### 小组件 / Widget
+
+小、中、大组件最多显示 1、2、5 首最近播放；没有播放记录时显示收藏。点击歌曲打开播放器，更新时机取决于系统刷新。
+
+Small, medium and large widgets show up to 1, 2 and 5 recently played tracks, falling back to favorites when there is no play history. Tap a track to open the player; refresh timing depends on the system.
+
 ## 页面截图 / Screenshots
 
 Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
