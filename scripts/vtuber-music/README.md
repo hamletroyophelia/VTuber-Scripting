@@ -1,6 +1,10 @@
 # VTuber Music
 
-特别鸣谢 Holodex 团队和社区。本脚本为独立项目。  
+[中文](#chinese) · [English](#english)
+
+<a id="chinese"></a>
+
+特别鸣谢 Holodex 团队和社区。本脚本为独立项目。
 Special thanks to the Holodex team and community. This is an independent project.
 
 [Holodex 官网 / Website](https://holodex.net/) · [GitHub · HolodexNet/Holodex](https://github.com/HolodexNet/Holodex) · [API 文档 / Docs](https://docs.holodex.net/) · [安装 / Install](../../README.md)
@@ -60,6 +64,19 @@ View artist listener counts or original-song play trends when data is available.
 应用从公开网页及服务获取目录、艺人资料和音乐链接；使用者的网络连接可能会向相关服务发送请求。请勿在截图或公开反馈中包含个人密钥。播放和部分功能需要联网。
 
 The app fetches catalogs, artist information and music links from public pages and services; network requests are made to the relevant services. Keep personal keys out of screenshots and public issue reports. Playback and some features require an internet connection.
+
+<a id="english"></a>
+## English guide
+
+Choose an organization on Home; Hololive is the default. If **Connect Musicdex** appears, open it and follow the setup prompt to configure the source, or use Hololive's public releases. Open Artists to browse performers, rankings and profiles, or Search for songs, artists and releases. Open a track for playback and links to available services. Save items to Library for later.
+
+The playback queue is the temporary list of tracks to play; personal playlists are saved collections. They have separate entries. Rankings use available source data: listener counts are point-in-time values and original-song trends depend on recorded observations. Missing or unavailable data can limit charts; network, content and region affect playback.
+
+The embedded YouTube player supports foreground playback only. Switching apps, returning to the home screen or locking the device stops background playback under [Google's YouTube policies](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions). The script is independent and unofficial. Thanks to the Holodex team and community.
+
+## 使用补充
+
+首页可切换团体，默认 Hololive；出现「连接 Musicdex」时点击并按提示配置数据源。播放队列是临时待播列表，个人歌单是保存的曲目集合，两者入口分开。榜单依赖来源数据：月听众为时点值，原创播放趋势依赖已有观测；缺失或服务不可用会影响图表。内容和地区也会影响播放。
 
 ## 页面截图 / Screenshots
 
