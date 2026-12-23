@@ -95,3 +95,5 @@
 | Music | [alecdoconnor/Apple-Music-Replica](https://github.com/alecdoconnor/Apple-Music-Replica) | [`ContainerViewController`](https://github.com/alecdoconnor/Apple-Music-Replica/blob/0227bf0cb27fcbf039ebaa5b6d1817b0c4987f16/AppleMusicDemo/ContainerViewController.swift) | 迷你播放器与全屏之间的拖动 | 未找到许可文件 |
 | Now | [SwiftLogic/YoutubeVideoPlayer](https://github.com/SwiftLogic/YoutubeVideoPlayer) | [`VideoPlayerView`](https://github.com/SwiftLogic/YoutubeVideoPlayer/blob/b39f838e8ecdc2591fd4c64776140a104a4cdf13/YoutubeVideoPlayer/YoutubeVideoPlayer/HomeScreen/Views/VideoPlayerView.swift) | 视频窗口缩放与停靠 | [MIT](THIRD_PARTY_NOTICES.md#swiftlogic) |
 | Now | [agisrh/youtube-clone-swiftui](https://github.com/agisrh/youtube-clone-swiftui) | [`HomeView`](https://github.com/agisrh/youtube-clone-swiftui/blob/2a91c7de0d4c7104ce8564da94c13abc42c47986/youtube/Views/HomeView.swift) | 视频列表与缩略图布局 | [MIT](THIRD_PARTY_NOTICES.md#agisrh) |
+
+底栏用 Scripting 玻璃材质和局部遮罩放大图标与文字。交互设计参考 [lirummirul/CustomTabBar](https://github.com/lirummirul/CustomTabBar) 和 [IchimTeodor/LiquidGlassTabBar](https://github.com/IchimTeodor/LiquidGlassTabBar)。未打包外部着色器。
