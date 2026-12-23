@@ -1,41 +1,27 @@
 # VTuber Scripting
 
-[中文](#安装--installation) · [English](README.en.md) · [Now 截图](#now-gallery) · [Music 截图](#music-gallery)
+[English](README.en.md) · [安装](#install) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
 
-![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20macOS-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-Scripting-blue)
+[![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
-两款可独立安装的 [Scripting](https://scripting.fun/) 脚本，适用于 iOS 和 macOS。
-Two independent scripts for following VTuber streams and discovering music on iOS and macOS.
+<a id="install"></a>
+## 安装
 
-**特别鸣谢 / Special thanks:** [Holodex](https://holodex.net/) · [HolodexNet/Holodex on GitHub](https://github.com/HolodexNet/Holodex) · [API 文档 / API docs](https://docs.holodex.net/)
+1. 安装 [Scripting](https://scripting.fun/)，下载并解压[仓库 ZIP](https://github.com/hamletroyophelia/VTuber-Scripting/archive/refs/heads/main.zip)。
+2. 按下表新建同名项目，将对应目录里的全部文件和子目录复制到项目根目录。
+3. 运行 `index.tsx`，按提示配置数据源。请勿公开个人密钥。
 
-感谢 Holodex 团队和社区提供的频道、直播与视频数据。本项目由个人维护，并非 Holodex 官方产品。
-Thanks to the Holodex team and community for channel, stream and video data. These are independent projects, not official Holodex clients.
+| 脚本与指南 | 目录 | 功能 |
+|---|---|---|
+| [VTuber Now](scripts/vtuber-now/README.md) | `scripts/vtuber-now` | 直播、预告、开播提醒、切片 |
+| [VTuber Music](scripts/vtuber-music/README.md) | `scripts/vtuber-music` | 歌回、MV、歌单、艺人排行 |
 
-| [VTuber Now](scripts/vtuber-now/) | [VTuber Music](scripts/vtuber-music/) |
-| :---: | :---: |
-| 关注主播、查看预告、接收开播提醒 | 浏览新歌、艺人、榜单与音乐平台链接 |
-| Follow creators, check schedules and set reminders | Discover releases, artists, charts and streaming links |
-| [使用说明与截图 / Guide & gallery](scripts/vtuber-now/README.md) | [使用说明与截图 / Guide & gallery](scripts/vtuber-music/README.md) |
-
-## 安装 / Installation
-
-1. 安装 Scripting，下载本仓库的 [ZIP](https://github.com/hamletroyophelia/VTuber-Scripting/archive/refs/heads/main.zip) 并解压。
-   Install Scripting, download the repository ZIP above and extract it.
-2. 在 Scripting 中新建 `VTuber Now` 或 `VTuber Music` 项目，将对应 `scripts/vtuber-now` 或 `scripts/vtuber-music` 中的全部内容复制到该项目根目录，保留子目录结构。
-   Create a project with the corresponding name in Scripting. Copy the contents of its folder into the project root, preserving subdirectories.
-3. 运行 `index.tsx`。在脚本设置中配置自己的数据源，切勿在公开反馈中粘贴密钥。
-   Run `index.tsx`. Configure your own data sources in the script. Keep keys out of public reports.
-
-直播通知需允许系统通知；新预告与实际开播依赖日程刷新。音乐播放取决于来源及地区可用性。
-Stream alerts require notification permission. New announcements and live status depend on refreshes. Music playback varies by source and region.
+开播提醒需要通知权限，新场次依赖系统刷新。受 [Google 播放政策](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions)限制，YouTube 内嵌播放仅支持前台。
 
 <a id="now-gallery"></a>
 ## VTuber Now 截图
 
-Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
-
-Screenshots from a test copy of the latest scripts in Mac Scripting. Some use cached or sample data; playback screens show layout only.
+截图来自 Mac 预览，部分使用示例数据，播放器仅展示布局。
 
 | 首页 | 正在直播 | 直播预告 |
 |:---:|:---:|:---:|
@@ -64,10 +50,6 @@ Screenshots from a test copy of the latest scripts in Mac Scripting. Some use ca
 <a id="music-gallery"></a>
 ## VTuber Music 截图
 
-Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
-
-Screenshots from a test copy of the latest scripts in Mac Scripting. Some use cached or sample data; playback screens show layout only.
-
 | 新发现 | 年度下载榜 | 发行详情 |
 |:---:|:---:|:---:|
 | <a href="scripts/vtuber-music/screenshots/0.jpg"><img src="scripts/vtuber-music/screenshots/0.jpg" width="256" alt="新发现"></a> | <a href="scripts/vtuber-music/screenshots/1.jpg"><img src="scripts/vtuber-music/screenshots/1.jpg" width="256" alt="年度下载榜"></a> | <a href="scripts/vtuber-music/screenshots/2.jpg"><img src="scripts/vtuber-music/screenshots/2.jpg" width="256" alt="发行详情"></a> |
@@ -95,3 +77,21 @@ Screenshots from a test copy of the latest scripts in Mac Scripting. Some use ca
 | 迷你播放器 | 播放队列 |
 |:---:|:---:|
 | <a href="scripts/vtuber-music/screenshots/18.jpg"><img src="scripts/vtuber-music/screenshots/18.jpg" width="256" alt="迷你播放器"></a> | <a href="scripts/vtuber-music/screenshots/19.jpg"><img src="scripts/vtuber-music/screenshots/19.jpg" width="256" alt="播放队列"></a> |
+
+<a id="credits"></a>
+## 项目与组件
+
+频道、直播和视频数据来自 [Holodex](https://holodex.net/) · [HolodexNet/Holodex](https://github.com/HolodexNet/Holodex) · [API 条款与免责声明](https://docs.holodex.net/)。本项目由个人独立维护。
+
+音乐数据结构参考 [HolodexNet/Musicdex](https://github.com/HolodexNet/Musicdex) ([Apache 2.0](https://github.com/HolodexNet/Musicdex/blob/dev/LICENSE))。成员配色参考 [risbi0 / Hololive](https://github.com/risbi0/Hololive-Production-Livestream-Activity-Statistics/blob/main/data/details.csv) · [Nijisanji Wiki](https://wikiwiki.jp/nijisanji/カラーコードまとめ)。
+
+交互与缓存设计参考下列项目，播放器用 Scripting TSX 实现。
+
+| 适用脚本 | 参考项目 | 组件 | 用途 | 许可 |
+|---|---|---|---|---|
+| Now · Music | [emoonadev/Spool](https://github.com/emoonadev/Spool) | [`ArtworkCache`](https://github.com/emoonadev/Spool/blob/develop/Sources/Core/ArtworkCache.swift) | 封面内存缓存与磁盘复用 | [MIT](THIRD_PARTY_NOTICES.md#emoonadev) |
+| Music | [barisozgenn/YoutubeMusicClone-SwiftUI-UIKit](https://github.com/barisozgenn/YoutubeMusicClone-SwiftUI-UIKit) | [`MusicBottomSheetController`](https://github.com/barisozgenn/YoutubeMusicClone-SwiftUI-UIKit/blob/e3f217ff4b6d78325a037026704c63e34d42e6a1/YoutubeMusicCloneUIKit/YoutubeMusicCloneUIKit/Controllers/Music/MusicBottomSheetController.swift) | 底部播放器与进度条 | 未找到许可文件 |
+| Music | [f728743/AppleMusicStylePlayer](https://github.com/f728743/AppleMusicStylePlayer) | [`ExpandableNowPlaying`](https://github.com/f728743/AppleMusicStylePlayer/blob/a0b5631417dec05d092c3c61df4679ed361743bf/AppleMusicStylePlayer/NowPlaying/ExpandableNowPlaying.swift) | 封面缩放、拖动进度与松手吸附 | [MIT](THIRD_PARTY_NOTICES.md#f728743) |
+| Music | [alecdoconnor/Apple-Music-Replica](https://github.com/alecdoconnor/Apple-Music-Replica) | [`ContainerViewController`](https://github.com/alecdoconnor/Apple-Music-Replica/blob/0227bf0cb27fcbf039ebaa5b6d1817b0c4987f16/AppleMusicDemo/ContainerViewController.swift) | 迷你播放器与全屏之间的拖动 | 未找到许可文件 |
+| Now | [SwiftLogic/YoutubeVideoPlayer](https://github.com/SwiftLogic/YoutubeVideoPlayer) | [`VideoPlayerView`](https://github.com/SwiftLogic/YoutubeVideoPlayer/blob/b39f838e8ecdc2591fd4c64776140a104a4cdf13/YoutubeVideoPlayer/YoutubeVideoPlayer/HomeScreen/Views/VideoPlayerView.swift) | 视频窗口缩放与停靠 | [MIT](THIRD_PARTY_NOTICES.md#swiftlogic) |
+| Now | [agisrh/youtube-clone-swiftui](https://github.com/agisrh/youtube-clone-swiftui) | [`HomeView`](https://github.com/agisrh/youtube-clone-swiftui/blob/2a91c7de0d4c7104ce8564da94c13abc42c47986/youtube/Views/HomeView.swift) | 视频列表与缩略图布局 | [MIT](THIRD_PARTY_NOTICES.md#agisrh) |

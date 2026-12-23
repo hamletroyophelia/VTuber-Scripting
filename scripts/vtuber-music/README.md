@@ -1,126 +1,90 @@
 # VTuber Music
 
-[中文](#chinese) · [English](#english-start)
+[English](README.en.md) · [安装](../../README.md#install) · [截图](#gallery) · [项目与组件](../../README.md#credits)
 
-<a id="chinese"></a>
-
-特别鸣谢 Holodex 团队和社区。本脚本为独立项目。
-Special thanks to the Holodex team and community. This is an independent project.
-
-[Holodex 官网 / Website](https://holodex.net/) · [GitHub · HolodexNet/Holodex](https://github.com/HolodexNet/Holodex) · [API 文档 / Docs](https://docs.holodex.net/) · [安装 / Install](../../README.md)
-
-**中文** | 一站式浏览 VTuber 音乐动态、艺人与发行，并播放音乐内容。适用于 Scripting；支持 iPhone/iPad 与 Mac（通过 Scripting 运行）。
-
-<a id="english-start"></a>
-
-**English** | Browse VTuber music updates, artists and releases, and play music content in one place. Runs in Scripting on iPhone/iPad and Mac.
-
-## 第一次使用 / Quick start
+## 第一次使用
 
 1. 在「主页」选择团体。如果看到「连接 Musicdex」，点击该入口按提示配置数据源，或切换到 Hololive 浏览公开发行信息。
 2. 在「艺人」选择一位歌手，或到「搜索」输入艺人名或曲名。
 3. 打开发行详情，选择可用的播放入口或音乐平台。收藏后可在「资料库」找到该条目。
 
-1. Choose an organization on Home. If you see **Connect Musicdex**, follow the setup prompt or switch to Hololive to browse public releases.
-2. Pick a performer in **Artists**, or use **Search** to look up an artist or title.
-3. Open a release and choose an available playback option or music service. Find saved items in **Library**.
+## 页面说明
 
-## 页面说明 / Pages
+### 主页
 
-### 主页 / Home
-浏览不同团体与艺人的音乐内容入口、最新音乐动态和推荐内容。点击曲目或内容卡片可进入播放界面；可使用底部标签切换主页面。
+切换团体，点新发行作品或推荐曲目查看详情。
 
-Browse music entry points for groups and artists, recent updates and recommendations. Tap a track or content card to open playback. Use the bottom tabs to navigate.
+### 艺人
 
-### 艺人 / Artists
-按团体浏览艺人名册与个人页面，查看艺人发行作品；音乐排行区可查看每月听众或原创曲播放趋势（数据源可用时）。
+按团体浏览艺人名册与个人页面，查看艺人发行作品。音乐排行区可查看每月听众或原创曲播放趋势（数据源可用时）。
 
-Browse talent rosters and artist pages by organization, and explore releases. The music rankings section shows monthly listeners or original-song play trends when data is available.
+### 资料库
 
-### 资料库 / Library
 查看已保存的音乐条目并继续播放。资料库数据保存在本机 Scripting 存储中。
 
-Review saved music entries and resume playback. Library data is stored locally by Scripting.
+### 搜索
 
-### 搜索 / Search
 搜索艺人、歌曲与发行内容，打开匹配条目查看详情或播放。部分详情与平台链接依赖在线数据源。
 
-Search artists, songs and releases, then open a result for details or playback. Some details and platform links require online data sources.
-
-### 播放器 / Player
+### 播放器
 
 上滑迷你播放器展开，下拉歌曲封面收起。上滑封面打开待播队列，从队列上方的播放器工具栏下拉返回。图片会保存在本机，最多 240 张、合计 24 MiB。再次打开时可复用艺人作品、专辑曲目、平台链接和已匹配的演唱信息。音视频仍需联网播放。
 
-Swipe up on the mini player to expand it and drag the song cover down to collapse it. Swipe up on the cover for the queue and down on the top toolbar to return. The device caches up to 240 images within 24 MiB and reuses artist catalogs, track lists, platform links and matched performances. Streaming still requires a connection.
+播放支持的歌回、MV、歌曲或电台。可查看曲目信息及发行平台链接。实际播放能力取决于内容来源和网络可用性。
 
-播放支持的歌回、MV、歌曲或电台；可查看曲目信息及发行平台链接。实际播放能力取决于内容来源和网络可用性。
+受 Google 的 [YouTube 嵌入式播放器政策](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions)限制，VTuber Music 内嵌播放仅支持前台。切换到其他应用、返回桌面或锁屏后无法继续后台播放。
 
-Play supported karaoke streams, MVs, songs or radio, and view track details and release-platform links. Playback depends on source availability and network access.
+### 音乐动态排行与趋势
 
-受 Google 的 [YouTube 嵌入式播放器政策](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions)限制，VTuber Music 内嵌播放仅支持前台；切换到其他应用、返回桌面或锁屏后无法继续后台播放。
+按可用数据呈现艺人听众数或原创曲播放走势。图表数据可能异步加载并缓存，来源暂不可用时页面会显示提示。
 
-Due to Google’s [YouTube embedded player policies](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions), embedded playback in VTuber Music is available only in the foreground. Playback cannot continue in the background after switching apps, returning to the home screen, or locking the screen.
+## 数据来源与隐私
 
-### 音乐动态排行与趋势 / Music Rankings & Trends
-按可用数据呈现艺人听众数或原创曲播放走势；图表数据可能异步加载并缓存，来源暂不可用时页面会显示提示。
+应用从公开网页及服务获取目录、艺人资料和音乐链接。使用者的网络连接可能会向相关服务发送请求。请勿在截图或公开反馈中包含个人密钥。播放和部分功能需要联网。
 
-View artist listener counts or original-song play trends when data is available. Charts may load asynchronously and be cached; the page indicates when a source is unavailable.
+待播队列只用于当前播放，个人歌单保存在资料库。
 
-## 数据来源与隐私 / Data & Privacy
+## 小组件
 
-应用从公开网页及服务获取目录、艺人资料和音乐链接；使用者的网络连接可能会向相关服务发送请求。请勿在截图或公开反馈中包含个人密钥。播放和部分功能需要联网。
+小、中、大组件最多显示 1、2、5 首最近播放。没有播放记录时显示收藏。点击歌曲打开播放器，更新时机取决于系统刷新。
 
-The app fetches catalogs, artist information and music links from public pages and services; network requests are made to the relevant services. Keep personal keys out of screenshots and public issue reports. Playback and some features require an internet connection.
+## 项目与组件
 
-<a id="english"></a>
-## English guide
+频道、直播和视频数据来自 [Holodex](https://holodex.net/) · [HolodexNet/Holodex](https://github.com/HolodexNet/Holodex) · [API 条款与免责声明](https://docs.holodex.net/)。本项目由个人独立维护。
 
-Choose an organization on Home; Hololive is the default. If **Connect Musicdex** appears, open it and follow the setup prompt to configure the source, or use Hololive's public releases. Open Artists to browse performers, rankings and profiles, or Search for songs, artists and releases. Open a track for playback and links to available services. Save items to Library for later.
+[Spool](https://github.com/emoonadev/Spool) · [YoutubeMusicClone-SwiftUI-UIKit](https://github.com/barisozgenn/YoutubeMusicClone-SwiftUI-UIKit) · [AppleMusicStylePlayer](https://github.com/f728743/AppleMusicStylePlayer) · [Apple-Music-Replica](https://github.com/alecdoconnor/Apple-Music-Replica)
 
-The playback queue is the temporary list of tracks to play; personal playlists are saved collections. They have separate entries. Rankings use available source data: listener counts are point-in-time values and original-song trends depend on recorded observations. Missing or unavailable data can limit charts; network, content and region affect playback.
+[组件用途和数据来源](../../README.md#credits) · [许可与署名](../../THIRD_PARTY_NOTICES.md)
 
-The embedded YouTube player supports foreground playback only. Switching apps, returning to the home screen or locking the device stops background playback under [Google's YouTube policies](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions). The script is independent and unofficial. Thanks to the Holodex team and community.
+<a id="gallery"></a>
+## 截图
 
-## 使用补充
+截图来自 Mac 预览，部分使用示例数据，播放器仅展示布局。
 
-首页可切换团体，默认 Hololive；出现「连接 Musicdex」时点击并按提示配置数据源。播放队列是临时待播列表，个人歌单是保存的曲目集合，两者入口分开。榜单依赖来源数据：月听众为时点值，原创播放趋势依赖已有观测；缺失或服务不可用会影响图表。内容和地区也会影响播放。
-
-### 小组件 / Widget
-
-小、中、大组件最多显示 1、2、5 首最近播放；没有播放记录时显示收藏。点击歌曲打开播放器，更新时机取决于系统刷新。
-
-Small, medium and large widgets show up to 1, 2 and 5 recently played tracks, falling back to favorites when there is no play history. Tap a track to open the player; refresh timing depends on the system.
-
-## 页面截图 / Screenshots
-
-Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
-
-Screenshots from a test copy of the latest scripts in Mac Scripting. Some use cached or sample data; playback screens show layout only.
-
-| 新发现 · Discover | 年度下载榜 · Annual downloads | 发行详情 · Release details |
+| 新发现 | 年度下载榜 | 发行详情 |
 |:---:|:---:|:---:|
-| <a href="screenshots/0.jpg"><img src="screenshots/0.jpg" width="256" alt="新发现 · Discover"></a> | <a href="screenshots/1.jpg"><img src="screenshots/1.jpg" width="256" alt="年度下载榜 · Annual downloads"></a> | <a href="screenshots/2.jpg"><img src="screenshots/2.jpg" width="256" alt="发行详情 · Release details"></a> |
+| <a href="screenshots/0.jpg"><img src="screenshots/0.jpg" width="256" alt="新发现"></a> | <a href="screenshots/1.jpg"><img src="screenshots/1.jpg" width="256" alt="年度下载榜"></a> | <a href="screenshots/2.jpg"><img src="screenshots/2.jpg" width="256" alt="发行详情"></a> |
 
-| 艺人名单 · Artists | 艺人主页 · Artist profile | 关注者 · Followers |
+| 艺人名单 | 艺人主页 | 关注者 |
 |:---:|:---:|:---:|
-| <a href="screenshots/3.jpg"><img src="screenshots/3.jpg" width="256" alt="艺人名单 · Artists"></a> | <a href="screenshots/4.jpg"><img src="screenshots/4.jpg" width="256" alt="艺人主页 · Artist profile"></a> | <a href="screenshots/5.jpg"><img src="screenshots/5.jpg" width="256" alt="关注者 · Followers"></a> |
+| <a href="screenshots/3.jpg"><img src="screenshots/3.jpg" width="256" alt="艺人名单"></a> | <a href="screenshots/4.jpg"><img src="screenshots/4.jpg" width="256" alt="艺人主页"></a> | <a href="screenshots/5.jpg"><img src="screenshots/5.jpg" width="256" alt="关注者"></a> |
 
-| 每月听众 · Monthly listeners | 个人趋势 · Artist trend | 听众增量 · Listener growth |
+| 每月听众 | 个人趋势 | 听众增量 |
 |:---:|:---:|:---:|
-| <a href="screenshots/6.jpg"><img src="screenshots/6.jpg" width="256" alt="每月听众 · Monthly listeners"></a> | <a href="screenshots/7.jpg"><img src="screenshots/7.jpg" width="256" alt="个人趋势 · Artist trend"></a> | <a href="screenshots/8.jpg"><img src="screenshots/8.jpg" width="256" alt="听众增量 · Listener growth"></a> |
+| <a href="screenshots/6.jpg"><img src="screenshots/6.jpg" width="256" alt="每月听众"></a> | <a href="screenshots/7.jpg"><img src="screenshots/7.jpg" width="256" alt="个人趋势"></a> | <a href="screenshots/8.jpg"><img src="screenshots/8.jpg" width="256" alt="听众增量"></a> |
 
-| 原创曲播放 · Original song plays | 探索艺人 · Explore artists | 搜索结果 · Search results |
+| 原创曲播放 | 探索艺人 | 搜索结果 |
 |:---:|:---:|:---:|
-| <a href="screenshots/9.jpg"><img src="screenshots/9.jpg" width="256" alt="原创曲播放 · Original song plays"></a> | <a href="screenshots/10.jpg"><img src="screenshots/10.jpg" width="256" alt="探索艺人 · Explore artists"></a> | <a href="screenshots/11.jpg"><img src="screenshots/11.jpg" width="256" alt="搜索结果 · Search results"></a> |
+| <a href="screenshots/9.jpg"><img src="screenshots/9.jpg" width="256" alt="原创曲播放"></a> | <a href="screenshots/10.jpg"><img src="screenshots/10.jpg" width="256" alt="探索艺人"></a> | <a href="screenshots/11.jpg"><img src="screenshots/11.jpg" width="256" alt="搜索结果"></a> |
 
-| 已收藏 · Favorites | 浏览记录 · Recently viewed | 我的音乐 · My music |
+| 已收藏 | 浏览记录 | 我的音乐 |
 |:---:|:---:|:---:|
-| <a href="screenshots/12.jpg"><img src="screenshots/12.jpg" width="256" alt="已收藏 · Favorites"></a> | <a href="screenshots/13.jpg"><img src="screenshots/13.jpg" width="256" alt="浏览记录 · Recently viewed"></a> | <a href="screenshots/14.jpg"><img src="screenshots/14.jpg" width="256" alt="我的音乐 · My music"></a> |
+| <a href="screenshots/12.jpg"><img src="screenshots/12.jpg" width="256" alt="已收藏"></a> | <a href="screenshots/13.jpg"><img src="screenshots/13.jpg" width="256" alt="浏览记录"></a> | <a href="screenshots/14.jpg"><img src="screenshots/14.jpg" width="256" alt="我的音乐"></a> |
 
-| 歌单详情 · Playlist | 播放器 · Player | 即将播放 · Up next |
+| 歌单详情 | 播放器 | 即将播放 |
 |:---:|:---:|:---:|
-| <a href="screenshots/15.jpg"><img src="screenshots/15.jpg" width="256" alt="歌单详情 · Playlist"></a> | <a href="screenshots/16.jpg"><img src="screenshots/16.jpg" width="256" alt="播放器 · Player"></a> | <a href="screenshots/17.jpg"><img src="screenshots/17.jpg" width="256" alt="即将播放 · Up next"></a> |
+| <a href="screenshots/15.jpg"><img src="screenshots/15.jpg" width="256" alt="歌单详情"></a> | <a href="screenshots/16.jpg"><img src="screenshots/16.jpg" width="256" alt="播放器"></a> | <a href="screenshots/17.jpg"><img src="screenshots/17.jpg" width="256" alt="即将播放"></a> |
 
-| 迷你播放器 · Mini player | 播放队列 · Playback queue |
+| 迷你播放器 | 播放队列 |
 |:---:|:---:|
-| <a href="screenshots/18.jpg"><img src="screenshots/18.jpg" width="256" alt="迷你播放器 · Mini player"></a> | <a href="screenshots/19.jpg"><img src="screenshots/19.jpg" width="256" alt="播放队列 · Playback queue"></a> |
+| <a href="screenshots/18.jpg"><img src="screenshots/18.jpg" width="256" alt="迷你播放器"></a> | <a href="screenshots/19.jpg"><img src="screenshots/19.jpg" width="256" alt="播放队列"></a> |

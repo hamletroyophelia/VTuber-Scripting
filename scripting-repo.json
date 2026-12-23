@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "scripts": [
-    {"slug":"hamletroyophelia-vtuber-now","path":"scripts/vtuber-now","tags":["vtuber","live","widget"]},
-    {"slug":"hamletroyophelia-vtuber-music","path":"scripts/vtuber-music","tags":["vtuber","music"]}
+    {"slug":"hamletroyophelia-vtuber-now","path":"scripts/vtuber-now","tags":["vtuber","live","widget","holodex","youtube"]},
+    {"slug":"hamletroyophelia-vtuber-music","path":"scripts/vtuber-music","tags":["vtuber","music","widget","musicdex","youtube"]}
   ]
 }

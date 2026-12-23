@@ -1,26 +1,27 @@
 # VTuber Scripting
 
-[中文](README.md) · English · [Now gallery](#now-gallery) · [Music gallery](#music-gallery)
+[中文](README.md) · [Install](#install) · [Now](#now-gallery) · [Music](#music-gallery) · [Projects and components](#credits)
 
-Two independently installed [Scripting](https://scripting.fun/) scripts for iPhone, iPad and Mac: [VTuber Now](scripts/vtuber-now/README.md#english) follows streams, schedules, videos and clips; [VTuber Music](scripts/vtuber-music/README.md#english-start) explores artists, releases, music and charts.
+[![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
+<a id="install"></a>
+## Install
 
-## Installation
+1. Install [Scripting](https://scripting.fun/), then download and extract the [repository ZIP](https://github.com/hamletroyophelia/VTuber-Scripting/archive/refs/heads/main.zip).
+2. Create a project named after either script below. Copy the contents of its folder into the project root, including subfolders.
+3. Run `index.tsx` and configure your data sources. Keep personal keys private.
 
-1. Install Scripting, download and extract the [repository ZIP](https://github.com/hamletroyophelia/VTuber-Scripting/archive/refs/heads/main.zip).
-2. Create a project named VTuber Now or VTuber Music in Scripting. Copy all contents of the corresponding folder under `scripts/` into the project root, retaining subdirectories.
-3. Run `index.tsx` and configure your own data sources within the script. Never post personal keys in public reports.
+| Script and guide | Folder | Features |
+|---|---|---|
+| [VTuber Now](scripts/vtuber-now/README.en.md) | `scripts/vtuber-now` | Streams, schedules, alerts and clips |
+| [VTuber Music](scripts/vtuber-music/README.en.md) | `scripts/vtuber-music` | Karaoke, music videos, playlists and artist rankings |
 
-Now notifications require system permission; discovery of new schedules and live starts depends on refreshing. Music availability depends on the source and region. Embedded YouTube playback works only in the foreground; see the [Music guide](scripts/vtuber-music/README.md#english-start).
-
-Special thanks to the [Holodex](https://holodex.net/) team and community for their data and [API](https://docs.holodex.net/). These independent scripts are unofficial and are not affiliated with Holodex.
+Alerts require notification permission. New streams depend on system refreshes. Embedded YouTube playback is foreground-only under [Google’s player policies](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions).
 
 <a id="now-gallery"></a>
-## VTuber Now gallery
+## VTuber Now Screenshots
 
-Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
-
-Screenshots from a test copy of the latest scripts in Mac Scripting. Some use cached or sample data; playback screens show layout only.
+Mac previews use some sample data. Player images illustrate layout only.
 
 | Home | Live now | Upcoming |
 |:---:|:---:|:---:|
@@ -47,11 +48,7 @@ Screenshots from a test copy of the latest scripts in Mac Scripting. Some use ca
 | <a href="scripts/vtuber-now/screenshots/15.jpg"><img src="scripts/vtuber-now/screenshots/15.jpg" width="256" alt="View growth"></a> | <a href="scripts/vtuber-now/screenshots/16.jpg"><img src="scripts/vtuber-now/screenshots/16.jpg" width="256" alt="Stream count"></a> | <a href="scripts/vtuber-now/screenshots/17.jpg"><img src="scripts/vtuber-now/screenshots/17.jpg" width="256" alt="Stream hours"></a> |
 
 <a id="music-gallery"></a>
-## VTuber Music gallery
-
-Mac Scripting 最新脚本测试副本截图；部分使用缓存及示例数据，播放界面仅展示布局。
-
-Screenshots from a test copy of the latest scripts in Mac Scripting. Some use cached or sample data; playback screens show layout only.
+## VTuber Music Screenshots
 
 | Discover | Annual downloads | Release details |
 |:---:|:---:|:---:|
@@ -80,3 +77,21 @@ Screenshots from a test copy of the latest scripts in Mac Scripting. Some use ca
 | Mini player | Playback queue |
 |:---:|:---:|
 | <a href="scripts/vtuber-music/screenshots/18.jpg"><img src="scripts/vtuber-music/screenshots/18.jpg" width="256" alt="Mini player"></a> | <a href="scripts/vtuber-music/screenshots/19.jpg"><img src="scripts/vtuber-music/screenshots/19.jpg" width="256" alt="Playback queue"></a> |
+
+<a id="credits"></a>
+## Projects and components
+
+Channel, stream and video data by [Holodex](https://holodex.net/) · [HolodexNet/Holodex](https://github.com/HolodexNet/Holodex) · [API terms and disclaimer](https://docs.holodex.net/). These scripts are independent and unofficial.
+
+Music schema reference [HolodexNet/Musicdex](https://github.com/HolodexNet/Musicdex) ([Apache 2.0](https://github.com/HolodexNet/Musicdex/blob/dev/LICENSE)). Member color sources include [risbi0 / Hololive](https://github.com/risbi0/Hololive-Production-Livestream-Activity-Statistics/blob/main/data/details.csv) · [Nijisanji Wiki](https://wikiwiki.jp/nijisanji/カラーコードまとめ).
+
+The Scripting TSX players draw on the following interaction and caching designs.
+
+| Script | Project | Component | Reference | License |
+|---|---|---|---|---|
+| Now · Music | [emoonadev/Spool](https://github.com/emoonadev/Spool) | [`ArtworkCache`](https://github.com/emoonadev/Spool/blob/develop/Sources/Core/ArtworkCache.swift) | Memory and disk artwork caching | [MIT](THIRD_PARTY_NOTICES.md#emoonadev) |
+| Music | [barisozgenn/YoutubeMusicClone-SwiftUI-UIKit](https://github.com/barisozgenn/YoutubeMusicClone-SwiftUI-UIKit) | [`MusicBottomSheetController`](https://github.com/barisozgenn/YoutubeMusicClone-SwiftUI-UIKit/blob/e3f217ff4b6d78325a037026704c63e34d42e6a1/YoutubeMusicCloneUIKit/YoutubeMusicCloneUIKit/Controllers/Music/MusicBottomSheetController.swift) | Bottom sheet and playback slider | No license file found |
+| Music | [f728743/AppleMusicStylePlayer](https://github.com/f728743/AppleMusicStylePlayer) | [`ExpandableNowPlaying`](https://github.com/f728743/AppleMusicStylePlayer/blob/a0b5631417dec05d092c3c61df4679ed361743bf/AppleMusicStylePlayer/NowPlaying/ExpandableNowPlaying.swift) | Artwork scaling and velocity-based snapping | [MIT](THIRD_PARTY_NOTICES.md#f728743) |
+| Music | [alecdoconnor/Apple-Music-Replica](https://github.com/alecdoconnor/Apple-Music-Replica) | [`ContainerViewController`](https://github.com/alecdoconnor/Apple-Music-Replica/blob/0227bf0cb27fcbf039ebaa5b6d1817b0c4987f16/AppleMusicDemo/ContainerViewController.swift) | Interactive mini-to-full player transition | No license file found |
+| Now | [SwiftLogic/YoutubeVideoPlayer](https://github.com/SwiftLogic/YoutubeVideoPlayer) | [`VideoPlayerView`](https://github.com/SwiftLogic/YoutubeVideoPlayer/blob/b39f838e8ecdc2591fd4c64776140a104a4cdf13/YoutubeVideoPlayer/YoutubeVideoPlayer/HomeScreen/Views/VideoPlayerView.swift) | Video resizing and docking | [MIT](THIRD_PARTY_NOTICES.md#swiftlogic) |
+| Now | [agisrh/youtube-clone-swiftui](https://github.com/agisrh/youtube-clone-swiftui) | [`HomeView`](https://github.com/agisrh/youtube-clone-swiftui/blob/2a91c7de0d4c7104ce8564da94c13abc42c47986/youtube/Views/HomeView.swift) | Video feed and thumbnail layout | [MIT](THIRD_PARTY_NOTICES.md#agisrh) |
