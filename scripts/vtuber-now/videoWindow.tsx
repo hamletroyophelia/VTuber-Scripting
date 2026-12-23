@@ -61,6 +61,7 @@ export function VideoWindow(p:WindowProps){
   return <VStack spacing={0} frame={{width:p.width,height:p.height,alignment:"top"}}
     background="systemBackground" foregroundStyle="label"
     clipShape={{type:"rect",cornerRadius:26*fraction,style:"continuous"}}
+    shadow={{color:"rgba(20,35,55,0.18)",radius:10*fraction,y:-2*fraction}}
     scaleEffect={{x:scale,y:scale,anchor:"top"}} offset={{x:0,y}} animation={transition}>
     <VStack spacing={0} contentShape="rect" simultaneousGesture={Device.isMac?undefined:gesture}>{p.header}</VStack>
     <ZStack alignment="top" frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}} clipped>

@@ -5,7 +5,7 @@ import {LiveChat} from "./liveChat"
 import {MemberRoute,CreditLink,type Credit} from "./memberRoute"
 import {dex,dexKey,reason} from "./dexClient"
 import {holodexLinks,orderedLinks,type LinkedVideo,type VideoLinks} from "./relations"
-import {createContext,useContext,ZStack,NavigationStack,Menu,Button,Divider,GeometryReader,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
+import {createContext,useContext,ZStack,NavigationStack,Menu,Button,Divider,HStack,Image,ProgressView,ScrollView,Spacer,Text,VStack,useEffect,useRef,useState} from "scripting"
 import {MediaStage,mediaTarget,directVideo} from "./stage"
 
 import {recordWatch} from "./data"
@@ -107,7 +107,7 @@ export function useVideoSheet(){
   function play(video:Video){
     if(viewer?.play){viewer.play(video);return}
     const request=++serial.current
-    // A tap behind the compact sheet belongs to this same navigation stack.
+    // A tap behind the compact player belongs to this same navigation stack.
     const key=active.current??request
     active.current=key
     set({video,key,request})
@@ -122,7 +122,9 @@ export function useVideoSheet(){
   function watch(s:Stream){
     play({...s,kind:"stream"})
   }
-  return {sheet,watch,play}
+  const overlay=(size:{width:number,height:number})=>entry?
+    <Viewer key={entry.key} viewport={size} request={entry.request} video={entry.video} close={close}/>:null
+  return {sheet,watch,play,overlay}
 }
 function liveEdge(v:Video){
   return !!v.isLive||v.type==="live"||v.type==="upcoming"||v.kind==="stream"
@@ -134,7 +136,7 @@ export function moveVideo(stack:Video[],target:Video,position:number){
   const seconds=liveEdge(current)?undefined:position??current.seconds
   return [...stack.slice(-12,-1),{...current,seconds},target]
 }
-function Viewer({video,close,request}:{video:Video,close:()=>void,request?:number}){
+function Viewer({video,close,request,viewport}:{video:Video,close:()=>void,request?:number,viewport?:{width:number,height:number}}){
   const [stack,setStack]=useState(()=>[resumeVideo(video)])
   const v=stack[stack.length-1],clip=v.clip??(v.type==="clip")
   const pos=useRef(v.seconds??0)
@@ -196,8 +198,8 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
       onPosition={s=>{pos.current=s;rememberPosition(v,s)}}
       onEnd={()=>{pos.current=0;if(!liveEdge(v)&&v.end===undefined)positions.delete(v.id)}}/>
     <HStack spacing={2} padding={{horizontal:8}} frame={{height:50}}>
-      {(profile||previous)&&<Button buttonStyle="plain" accessibilityLabel={profile?"返回视频":profiles.current[profiles.current.length-1]?"返回成员主页":"返回上个视频"} action={previousVideo}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
-      {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}>
+      {(profile||previous)&&<Button buttonStyle="plain" accessibilityLabel={profile?"返回视频":profiles.current[profiles.current.length-1]?"返回成员主页":"返回上个视频"} action={()=>{resize(false);previousVideo()}}><Image systemName="chevron.left" frame={{width:44,height:44}} contentShape="rect"/></Button>}
+      {author&&!v.uncertain&&!profile?<Button buttonStyle="plain" accessibilityLabel={author+" 的主页"} action={()=>{resize(false);showProfile({name:author,video:v.id,channelId:v.channel,avatar:v.avatar,clip})}}>
         <HStack frame={{height:44}} spacing={3} contentShape="rect"><Text font={15} fontWeight="semibold" lineLimit={1} minScaleFactor={.85}>{author}</Text><Image systemName="chevron.right" font={11}/></HStack>
       </Button>:<Text lineLimit={1} font={14}>{profile?.name||"VTuber Now"}</Text>}<Spacer/>
       <Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={external}>
@@ -219,11 +221,9 @@ function Viewer({video,close,request}:{video:Video,close:()=>void,request?:numbe
     </NavigationStack></PlaybackContext.Provider>
     }/>
   }
-  return Device.isMac?layout(412,580):<GeometryReader presentationDetents={["large"]}
-    presentationBackground="clear" interactiveDismissDisabled presentationDragIndicator="hidden"
-    presentationContentInteraction="scrolls" presentationBackgroundInteraction={compact?"enabled":"disabled"}>
-    {g=>layout(g.size.width,g.size.height)}
-  </GeometryReader>
+  // The enclosing navigation stays visible above the compact player.
+  // Only the Mac popover uses the separate sheet.
+  return viewport?layout(viewport.width,viewport.height):layout(412,580)
 }
 
 // Let the sheet settle before starting chat. Keep short reversals local.

@@ -1,5 +1,5 @@
 import {Picture} from "./picture"
-import {useColorScheme} from "scripting"
+import {useColorScheme,type VirtualNode} from "scripting"
 import {memberTheme,memberColor} from "./oshi"
 import {WorkCover,WorksBoard,LiveBoard,byAudience} from "./discovery"
 import {Board,savedMetric,type Entry} from "./ranking"
@@ -307,9 +307,22 @@ const brandMark=`<svg xmlns="http://www.w3.org/2000/svg" width="108" height="72"
 </svg>`
 
 import {OrgMenu} from "./orgMenu"
+// Place the player above the whole navigation stack, including pushed pages.
+// A full-height sheet would still obscure and intercept the list after a drag.
+function MobilePlayback({content}:{content:VirtualNode}){
+  const player=useVideoSheet()
+  return <GeometryReader>{g=><ZStack alignment="top" frame={{width:g.size.width,height:g.size.height}} clipped
+    animation={{animation:Animation.easeOut(.22),value:player.sheet.isPresented}}>
+    <PlaybackContext.Provider value={{play:player.play}}>{content}</PlaybackContext.Provider>
+    {player.overlay(g.size)}
+  </ZStack>}</GeometryReader>
+}
+function playbackRoot(content:VirtualNode){
+  return <PlaybackContext.Provider value={{}}>{Device.isMac?content:<MobilePlayback content={content}/>}</PlaybackContext.Provider>
+}
 export default function Home(){
   const [org,setOrg]=useState(getOrg())
-  return <PlaybackContext.Provider value={{}}><GeometryReader>{proxy=><Main key={org} switchOrg={setOrg} width={proxy.size.width} compact={proxy.size.height<540} narrow={proxy.size.width<365}/>}</GeometryReader></PlaybackContext.Provider>
+  return playbackRoot(<GeometryReader>{proxy=><Main key={org} switchOrg={setOrg} width={proxy.size.width} compact={proxy.size.height<540} narrow={proxy.size.width<365}/>}</GeometryReader>)
 }
 function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,compact:boolean,narrow:boolean,width?:number}) {
   const viewer=useVideoSheet()
@@ -319,7 +332,7 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
     return widgetStream&&org===getOrg()?items.find(s=>s.id===widgetStream):undefined
   })
   const detailSheet={isPresented:!!selectedStream,onChanged:(open:boolean)=>{if(!open)selectStream(undefined)},
-    content:selectedStream?<NavigationStack><StreamDetail stream={selectedStream} width={width} onFollowChanged={changed}/></NavigationStack>:<VStack/>}
+    content:selectedStream?playbackRoot(<NavigationStack><StreamDetail stream={selectedStream} width={width} onFollowChanged={changed}/></NavigationStack>):<VStack/>}
   const [filter, setFilter] = useState("全部")
   const [searching,setSearching]=useState(false)
   const [query, setQuery] = useState("")
