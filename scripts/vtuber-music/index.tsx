@@ -726,7 +726,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
         {who&&<ChannelInfo key={who.id} id={who.id} initial={{id:who.id,twitter:page?.bio?.twitter}}/>}
       </VStack>}
 
-      </VStack>}} popular={music.popular} artist={m.name} alias={m.alias} access={music.access} connect={music.setup} search={performances} open={singer=>music.push({kind:"channel",singer})}/>
+      </VStack>}} artistTracks={music.artistTracks} artist={m.name} alias={m.alias} access={music.access} connect={music.setup} search={performances} open={singer=>music.push({kind:"channel",singer})}/>
 
     </VStack>
     const visible=snapshot?.url===m.url?snapshot.songs:list

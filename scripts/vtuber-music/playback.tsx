@@ -102,7 +102,7 @@ export function leadTrack(tracks:{name:string}[],title:string,kind?:string){
   return tracks.find(t=>normalize(t.name)===normalize(title))?.name
 }
 type EntryProps={artist:string,alias?:string,access:boolean,connect:()=>void,search:(value:string)=>void}
-export function Performer({artist,alias,channel,access,connect,search,open,popular,header}:EntryProps&{channel?:string,header:(s?:Singer)=>ReturnType<typeof Button>,popular:(s:Singer)=>ReturnType<typeof Button>,open:(s:Singer)=>void}){
+export function Performer({artist,alias,channel,access,connect,search,open,artistTracks,header}:EntryProps&{channel?:string,header:(s?:Singer)=>ReturnType<typeof Button>,artistTracks:(s:Singer)=>ReturnType<typeof Button>,open:(s:Singer)=>void}){
   const [busy,set]=useState(false)
   const [issue,tell]=useState("")
   const [matched,save]=useState<Singer>()
@@ -117,11 +117,11 @@ export function Performer({artist,alias,channel,access,connect,search,open,popul
   },[access,artist,alias,channel])
   return <VStack spacing={6}>
     {header(who)}
-    {access&&who&&popular(who)}
+    {access&&who&&artistTracks(who)}
     <Button buttonStyle="plain" disabled={busy} action={()=>!access?connect():who?open(who):search(alias||artist)}>
     <HStack spacing={9} padding={{horizontal:18}} frame={{height:44}} background="rgba(0,0,0,0.06)" clipShape="capsule" contentShape="rect">
       {busy?<ProgressView/>:<Image systemName="waveform"/>}
-      <Text font={15} fontWeight="semibold">{!access?"连接 Musicdex":busy?"正在查找演出":who?"全部歌曲、歌回与 MV":issue||"在 Musicdex 搜索艺人"}</Text>
+      <Text font={15} fontWeight="semibold">{!access?"连接 Musicdex":busy?"正在查找演出":who?"艺人频道与歌单":issue||"在 Musicdex 搜索艺人"}</Text>
       <Image systemName="chevron.right" font={12}/>
     </HStack>
   </Button></VStack>

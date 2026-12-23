@@ -10,8 +10,8 @@ import {ytWatch,openPlayer,releaseLinks} from "./catalogue"
 import {channels,matchSinger,resolveTrack} from "./playback"
 import {DexAccess} from "./access"
 import {dexKey} from "./dexClient"
-import {type Cursor,type SongOrder,cache,homeFresh,cachedHot,cachedLatest,cachedSearch,hotSongs,cachedSequence,latest,moreChannels,moreLists,musicHome,readSequence,songSearch,warning} from "./musicData"
-import {originalMV,performanceCut,photo,singerOK,sharpArt,streamBadge,streamType,duration,link,playable,songURL,unique,type Discovery,type MusicGroup,type Sequence,type Singer,type SongCut} from "./musicModel"
+import {artistPage,type Cursor,type SongOrder,cache,homeFresh,cachedHot,cachedLatest,cachedSearch,hotSongs,cachedSequence,latest,moreChannels,moreLists,musicHome,readSequence,songSearch,warning} from "./musicData"
+import {artistKinds,artistKind,type ArtistKind,originalMV,performanceCut,photo,singerOK,sharpArt,streamBadge,streamType,duration,link,playable,songURL,unique,type Discovery,type MusicGroup,type Sequence,type Singer,type SongCut} from "./musicModel"
 import {type PersonalList,moveTrack,playNext,storeQueue,restoreQueue,checkpoint,lastPosition,advance,addTracks,cycle,previous,remove,select,start,toggleShuffle,upcoming,type Order} from "./order"
 import {MediaStage,isMacHost,mediaTarget} from "./stage"
 
@@ -341,34 +341,81 @@ function ChannelRail({a,items}:{a:Actions,items:Singer[]}){
     </ScrollView>
   </VStack>
 }
-function Popular({a,tracks,name,preview=false}:{a:Actions,tracks:SongCut[],name:string,preview?:boolean}){
-  const [all,expand]=useState(false)
-  if(!tracks.length)return null
-  const list=playable(name+" · 热门",tracks)
-  return <VStack padding={{horizontal:14}} spacing={0} alignment="leading">
-    <HStack frame={{height:46}}>
-      {preview&&tracks.length>3?<Line title="热门歌曲" more={()=>a.push({kind:"detail",list})}/>:<Text font={20} fontWeight="bold">热门</Text>}<Spacer/>
-      <Button buttonStyle="plain" action={()=>a.add(list)}><Text font={14} fontWeight="semibold" foregroundStyle={musicRed} frame={{height:44}} contentShape="rect">{"加入队列 ("+tracks.length+")"}</Text></Button>
+const artistPageSize=3,scanLimit=3
+function ArtistRows({a,singer,kind,hot}:{a:Actions,singer:Singer,kind:ArtistKind,hot?:SongCut[]}){
+  const [tracks,set]=useState<SongCut[]>([])
+  const [page,turn]=useState(0),[round,retry]=useState(0)
+  const [busy,wait]=useState(true),[error,fail]=useState("")
+  const cursor=useRef<Cursor|undefined>({offset:0})
+  const start=page*artistPageSize
+  useEffect(()=>{
+    let alive=true
+    async function scan(){
+      let rows=tracks
+      fail("")
+      if((!error&&rows.length>=start+artistPageSize)||!cursor.current){wait(false);return}
+      if(error&&cursor.current.offset===0&&!cursor.current.edge)rows=[]
+      wait(true)
+      try{
+        for(let n=0;n<scanLimit&&cursor.current&&rows.length<start+artistPageSize;n++){
+          const result=await artistPage(singer,kind,cursor.current)
+          if(!alive)return
+          const hits=result.tracks.filter(t=>t.channel===singer.id&&(kind==="全部"||artistKind(t,singer)===kind))
+          rows=unique(rows.concat(hits.map(t=>t.artist||t.performer?t:{...t,artist:singer.name,performer:singer.alias})))
+          cursor.current=result.more?result.next:undefined
+          if(hits.length&&cursor.current&&rows.length<start+artistPageSize)set(rows)
+        }
+      }catch(e){
+        if(!alive)return
+        if(!rows.length&&kind==="全部")rows=(cachedLatest(singer.id)?.tracks||[]).filter(t=>t.channel===singer.id)
+        fail(warning(e))
+      }finally{if(alive){set(rows);wait(false)}}
+    }
+    void scan()
+    return ()=>{alive=false}
+  },[page,round,singer.id,kind])
+  const shown=tracks.slice(start,start+artistPageSize)
+  const next=start+artistPageSize<tracks.length
+  const more=!!cursor.current
+  return <VStack spacing={0} alignment="leading" padding={{horizontal:18}}>
+    <HStack spacing={4} frame={{height:42}}>
+      <Text font={14} foregroundStyle="secondaryLabel">最新发布</Text>
+      <Spacer/>
+      {!!hot?.length&&<Button buttonStyle="plain" action={()=>a.push({kind:"detail",list:playable(singer.name+" · 热门",hot)})}>
+        <HStack spacing={4} frame={{height:42}} contentShape="rect"><Text font={14} fontWeight="semibold" foregroundStyle={musicRed}>热门歌曲</Text><Image systemName="chevron.right" font={11} foregroundStyle="secondaryLabel"/></HStack>
+      </Button>}
+      {busy&&<ProgressView controlSize="mini"/>}
+      <Button buttonStyle="plain" disabled={!page||busy} accessibilityLabel="上一页" action={()=>turn(page-1)}><Image systemName="chevron.left" font={14} frame={{width:40,height:42}} contentShape="rect"/></Button>
+      <Text font={13} monospacedDigit>{page+1}</Text>
+      <Button buttonStyle="plain" disabled={busy||(!next&&!more)} accessibilityLabel="下一页" action={()=>next?turn(page+1):shown.length<artistPageSize?retry(n=>n+1):turn(page+1)}><Image systemName="chevron.right" font={14} frame={{width:40,height:42}} contentShape="rect"/></Button>
     </HStack>
-    {!!a.notice&&<Text font={13} foregroundStyle="secondaryLabel">{a.notice}</Text>}
-    {tracks.slice(0,preview?3:all?tracks.length:5).map(t=><VStack spacing={0} key={idOf(t)}>
-      <Divider/><Row a={a} t={t} compact tap={()=>a.pick(t)}/>
-    </VStack>)}
-    {!preview&&tracks.length>5&&<Button buttonStyle="plain" action={()=>expand(!all)}><Text font={14} foregroundStyle="secondaryLabel" frame={{maxWidth:"infinity",height:44}} contentShape="rect">{all?"收起热门":"查看全部 "+tracks.length+" 首"}</Text></Button>}
+    {shown.map(t=><VStack key={idOf(t)} spacing={0}><Divider/><Row compact a={a} t={t} tap={()=>a.pick(t)}/></VStack>)}
+    {!!error?<Trouble message={error} retry={()=>retry(n=>n+1)}/>:!busy&&!shown.length&&<Text font={14} padding={10} foregroundStyle="secondaryLabel">{more?"本批暂无匹配，点右箭头继续":page?"已到末尾":"暂无匹配曲目"}</Text>}
   </VStack>
 }
-function ArtistHot({a,singer}:{a:Actions,singer:Singer}){
+function ArtistTracks({a,singer,hot}:{a:Actions,singer:Singer,hot?:SongCut[]}){
+  const [kind,select]=useState<ArtistKind>("全部")
+  return <VStack spacing={2}>
+    <HStack spacing={0} padding={4} background={iconStyle} clipShape="capsule">
+      {artistKinds.map(k=><Button key={k} buttonStyle="plain" action={()=>select(k)}>
+        <Text font={14} fontWeight="semibold" lineLimit={1} frame={{width:segmentWidth(a.w,4),height:36}}
+          foregroundStyle={kind===k?musicRed:"secondaryLabel"} background={kind===k?"systemBackground":"clear"} clipShape="capsule" contentShape="rect">{k}</Text>
+      </Button>)}
+    </HStack>
+    <ArtistRows key={singer.id+kind} a={a} singer={singer} kind={kind} hot={hot}/>
+  </VStack>
+}
+function ArtistLibrary({a,singer}:{a:Actions,singer:Singer}){
   const [songs,set]=useState(()=>cachedHot(singer.id))
   useEffect(()=>{
     let alive=true
-    hotSongs(singer.id).then(rows=>{if(alive)set(rows)}).catch(()=>{if(alive)set(old=>old||[])})
+    hotSongs(singer.id).then(rows=>{if(alive)set(rows)}).catch(()=>{})
     return ()=>{alive=false}
   },[singer.id])
-  return songs?<Popular preview a={a} tracks={songs} name={singer.name}/>:<ProgressView/>
+  return <ArtistTracks a={a} singer={singer} hot={songs}/>
 }
 function Shelves({a,data,singer}:{a:Actions,data:Discovery,singer?:Singer}){
   return <VStack alignment="leading" spacing={singer?20:26}>
-    {singer&&<Popular a={a} tracks={data.hot} name={singer.name}/>}
     {(["live","mix","radio","community"] as Group[]).filter(g=>data[g].length).map(g=><Gallery key={g} a={a} group={g} items={data[g]} singer={singer}/>)}
     {!singer&&!!data.hot.length&&<VStack padding={{horizontal:18}} alignment="leading" spacing={3}>
       <HStack>
@@ -550,9 +597,10 @@ function Channel({a,singer}:{a:Actions,singer:Singer}){
       <ZStack padding={3} background={theme.color} clipShape="circle"><Cover url={singer.photo} w={94} round icon="person.fill"/></ZStack>
       <ChannelInfo key={singer.id} id={singer.id} heading={singer} share/>
     </VStack>
+    <ArtistTracks key={singer.id} a={a} singer={singer} hot={data?.hot}/>
     {data?<Shelves data={data} a={a} singer={singer}/>:error?<Trouble message={error} retry={()=>retry(n=>n+1)}/>:<ProgressView/>}
     <VStack padding={{horizontal:18}} spacing={8} alignment="leading">
-      <Line title="艺人曲目" more={()=>a.push({kind:"lookup",singer})}/><SearchRows a={a} text="" channel={singer.id}/>
+      <Line title="搜索艺人曲目" more={()=>a.push({kind:"lookup",singer})}/>
     </VStack>
   </VStack>
 }
@@ -1254,8 +1302,8 @@ export function useMusicBrowser(options:Options){
       {!!order&&!playing&&<VStack padding={{horizontal:13,bottom:11}}>{bar()}</VStack>}
     </ZStack>
   }
-  const popular=(singer:Singer)=><ArtistHot key={singer.id} singer={singer} a={a}/>
+  const artistTracks=(singer:Singer)=><ArtistLibrary key={singer.id} singer={singer} a={a}/>
   const artists=()=>access?<More key={org} a={a} group="channels"/>:feed()
-  return {zoom,back,artists,popular,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
+  return {zoom,back,artists,artistTracks,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
 }
 

@@ -1,6 +1,6 @@
 import {orgKey,getOrg,orgs} from "./org"
 import {dex,dexKey,musicPath,reason} from "./dexClient"
-import {validCut,artists,cuts,discovery,sequence,sequences,singerOK,videoOK,unique,type SongCut,type MusicGroup,type Sequence,type Discovery} from "./musicModel"
+import {type ArtistKind,type Singer,validCut,artists,cuts,discovery,sequence,sequences,singerOK,videoOK,unique,type SongCut,type MusicGroup,type Sequence,type Discovery} from "./musicModel"
 
 export const cacheMinutes=10
 const prefix="dex_public_v3_"
@@ -205,4 +205,19 @@ export function warning(error:unknown){
   if(!dexKey())return "请连接 Holodex"
   if(error instanceof Error&&error.message==="empty")return "暂无可播放的曲目"
   return reason(error)
+}
+
+// Both MV filters read the same ordered pages. Share outstanding requests
+// when a user switches categories before a page arrives.
+const artistPending=new Map<string,ReturnType<typeof songSearch>>()
+export function artistPage(singer:Singer,kind:ArtistKind,cursor:Cursor){
+  const mode=kind==="全部"?"全部":kind==="歌回"?"歌回":"MV"
+  const {offset,edge}=cursor
+  const key=JSON.stringify([singer.id,mode,offset,edge])
+  const active=artistPending.get(key)
+  if(active)return active
+  const request=mode==="全部"?latest({channel:singer.id,offset}):songSearch("",offset,mode,singer.id,"最新发布",edge)
+  const task=request.finally(()=>artistPending.delete(key))
+  artistPending.set(key,task)
+  return task
 }
