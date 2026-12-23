@@ -341,20 +341,20 @@ function ChannelRail({a,items}:{a:Actions,items:Singer[]}){
     </ScrollView>
   </VStack>
 }
-function Popular({a,tracks,name}:{a:Actions,tracks:SongCut[],name:string}){
+function Popular({a,tracks,name,preview=false}:{a:Actions,tracks:SongCut[],name:string,preview?:boolean}){
   const [all,expand]=useState(false)
   if(!tracks.length)return null
   const list=playable(name+" · 热门",tracks)
   return <VStack padding={{horizontal:14}} spacing={0} alignment="leading">
     <HStack frame={{height:46}}>
-      <Text font={20} fontWeight="bold">热门</Text><Spacer/>
+      {preview&&tracks.length>3?<Line title="热门歌曲" more={()=>a.push({kind:"detail",list})}/>:<Text font={20} fontWeight="bold">热门</Text>}<Spacer/>
       <Button buttonStyle="plain" action={()=>a.add(list)}><Text font={14} fontWeight="semibold" foregroundStyle={musicRed} frame={{height:44}} contentShape="rect">{"加入队列 ("+tracks.length+")"}</Text></Button>
     </HStack>
     {!!a.notice&&<Text font={13} foregroundStyle="secondaryLabel">{a.notice}</Text>}
-    {tracks.slice(0,all?tracks.length:5).map(t=><VStack spacing={0} key={idOf(t)}>
+    {tracks.slice(0,preview?3:all?tracks.length:5).map(t=><VStack spacing={0} key={idOf(t)}>
       <Divider/><Row a={a} t={t} compact tap={()=>a.pick(t)}/>
     </VStack>)}
-    {tracks.length>5&&<Button buttonStyle="plain" action={()=>expand(!all)}><Text font={14} foregroundStyle="secondaryLabel" frame={{maxWidth:"infinity",height:44}} contentShape="rect">{all?"收起热门":"查看全部 "+tracks.length+" 首"}</Text></Button>}
+    {!preview&&tracks.length>5&&<Button buttonStyle="plain" action={()=>expand(!all)}><Text font={14} foregroundStyle="secondaryLabel" frame={{maxWidth:"infinity",height:44}} contentShape="rect">{all?"收起热门":"查看全部 "+tracks.length+" 首"}</Text></Button>}
   </VStack>
 }
 function ArtistHot({a,singer}:{a:Actions,singer:Singer}){
@@ -364,7 +364,7 @@ function ArtistHot({a,singer}:{a:Actions,singer:Singer}){
     hotSongs(singer.id).then(rows=>{if(alive)set(rows)}).catch(()=>{if(alive)set(old=>old||[])})
     return ()=>{alive=false}
   },[singer.id])
-  return songs?<Popular a={a} tracks={songs} name={singer.name}/>:<ProgressView/>
+  return songs?<Popular preview a={a} tracks={songs} name={singer.name}/>:<ProgressView/>
 }
 function Shelves({a,data,singer}:{a:Actions,data:Discovery,singer?:Singer}){
   return <VStack alignment="leading" spacing={singer?20:26}>
