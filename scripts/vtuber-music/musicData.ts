@@ -134,6 +134,9 @@ export async function moreChannels(offset=0){
   if(!Array.isArray(data))throw Error("频道分页格式异常")
   return {list:artists(data),next:offset+data.length,more:data.length===100}
 }
+export function cachedLatest(channel?:string){
+  return cache<ReturnType<typeof pageResult>>("latest_"+(channel||orgKey("org")))?.value
+}
 export async function latest(opts:{channel?:string,video?:string,offset?:number}={}){
   const {channel,video,offset=0}=opts
   if(channel&&!singerOK(channel)||video&&!videoOK(video))throw Error("无效编号")

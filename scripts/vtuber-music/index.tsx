@@ -1,3 +1,5 @@
+import {publicCache} from "./publicCache"
+import {Picture} from "./picture"
 import {ChannelArt} from "./channelArt"
 import {memberTheme} from "./oshi"
 import {GlassDock} from "./glassDock"
@@ -23,7 +25,20 @@ function save(k:string,next:Song[]){
 }
 const profiles=new Map<string,Page>()
 type Directory={items:Member[],at:number}
-const details=new Map<string,Info>()
+const validSongs=(songs:Song[])=>Array.isArray(songs)&&songs.length>0&&songs.length<=240&&
+  songs.every(s=>s&&typeof s.title==="string"&&typeof s.artist==="string"&&typeof s.url==="string"&&typeof s.cover==="string"&&validSong(s))
+const artistCache=publicCache<Page>("artist",10,p=>validSongs(p.songs)&&Number.isFinite(p.at)&&p.at>0&&p.at<=Date.now())
+function profile(url:string){
+  const current=profiles.get(url)
+  if(current)return current
+  const saved=artistCache.get(url)?.value
+  if(saved)profiles.set(url,saved)
+  return saved
+}
+const details=publicCache<Info>("release",36,d=>Array.isArray(d.tracks)&&d.tracks.length>0&&d.tracks.length<=120&&
+  d.tracks.every(t=>t&&typeof t.name==="string")&&Array.isArray(d.links)&&d.links.every(l=>Array.isArray(l)&&
+  typeof l[0]==="string"&&typeof l[1]==="string"&&/^https:\/\/(music\.apple\.com|open\.spotify\.com)\//.test(l[1])))
+const fetchingDetails=new Map<string,Promise<Info>>()
 const pending=new Map<string,Promise<string>>()
 function get(url:string){
   const prev=pending.get(url)
@@ -74,7 +89,7 @@ function ChartCover({url,cover}:{url:string,cover?:string}){
   },[url])
   return <ZStack frame={{width:43,height:43}} background="rgba(128,128,128,0.12)" clipShape={{type:"rect",cornerRadius:7}}>
     <Image systemName="music.note" foregroundStyle="secondaryLabel"/>
-    {!!image&&<Image imageUrl={image} resizable scaleToFill frame={{width:43,height:43}}/>}
+    {!!image&&<Picture imageUrl={image} resizable scaleToFill frame={{width:43,height:43}}/>}
   </ZStack>
 }
 function time(ms:number){
@@ -102,19 +117,33 @@ async function releaseMembers(){
   if(!fallbackMembers)fallbackMembers=roster(await get(rosterURL))
   return fallbackMembers
 }
-const artistPages=new Map<string,{at:number,songs:Song[]}>()
+const artistPages=publicCache<Song[]>("catalogue",12,validSongs)
 async function artistReleases(person:Member){
   if(!/^https:\/\/hololive\.hololivepro\.com\/en\/talents\/[\w-]+\/?$/.test(person.url))return []
   const cached=artistPages.get(person.url)
-  if(cached&&Date.now()-cached.at<3600000)return cached.songs
-  const {songs}=catalogue(await get(person.url),person.name)
-  if(artistPages.size>=12)artistPages.delete(artistPages.keys().next().value!)
-  artistPages.set(person.url,{at:Date.now(),songs})
-  return songs
+  if(cached&&Date.now()-cached.at<3600000)return cached.value
+  try{
+    const {songs}=catalogue(await get(person.url),person.name)
+    if(!songs.length&&cached)return cached.value
+    artistPages.put(person.url,songs)
+    return songs
+  }catch(e){if(cached)return cached.value;throw e}
 }
 async function retrieve(s:Song){
   const hit=details.get(s.url)
-  if(hit)return hit
+  if(hit&&Date.now()-hit.at<86400000)return hit.value
+  const active=fetchingDetails.get(s.url)
+  if(active)return active
+  const job=readRelease(s).then(data=>{
+    if(!data.tracks.length&&hit)return hit.value
+    if(hit&&hit.value.links.length&&!data.links.length)return hit.value
+    details.put(s.url,data)
+    return data
+  }).catch(e=>{if(hit)return hit.value;throw e}).finally(()=>fetchingDetails.delete(s.url))
+  fetchingDetails.set(s.url,job)
+  return job
+}
+async function readRelease(s:Song){
   const data:Info={date:s.date||"",hub:"",tracks:[],links:[]}
   if(officialSong(s)){
     try{Object.assign(data,release(await get(s.url)))}catch{if(!s.apple)throw Error()}
@@ -127,7 +156,6 @@ async function retrieve(s:Song){
     const tracks=a.tracks.length?a.tracks:data.tracks
     Object.assign(data,{...a.meta,date:data.date||a.meta.date||"",artist:data.artist||a.meta.artist,tracks})
   }catch{if(!data.tracks.length)return data}
-  if(data.tracks.length)details.set(s.url,data)
   return data
 }
 
@@ -211,7 +239,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
 
   const seq=useRef(0),ticket=useRef(0)
   const browsing=(tab===1||tab===3)&&!member
-  const page=member?profiles.get(member.url):tab===0?home:undefined
+  const page=member?profile(member.url):tab===0?home:undefined
   const list=member?page?.songs||[]:tab===2?(filter==="最近打开"?recent:likes):home?.songs||[]
   const q=query.trim().toLowerCase()
   const match=(s:Song)=>!q||[s.title,s.artist,s.alt].join(" ").toLowerCase().includes(q)
@@ -263,7 +291,9 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
           const artist=candidate(searchResult,member)
           if(artist)next.songs=discography(await get(library(artist)),artist,next.songs)
           if(id!==seq.current)return
+          if(page?.songs.length&&!next.songs.length){setNote("已保留上次的作品");return}
           profiles.set(member.url,{...next,bio})
+          artistCache.put(member.url,{...next,bio})
         }catch{
           if(id===seq.current){if(!page)profiles.set(member.url,{...next,bio,at:0});setNote(page?"曲库刷新失败，已保留原内容":"暂时只显示官网作品")}
         }
@@ -284,7 +314,8 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     remember(s)
     const id=++ticket.current
     setSelected(s);setLinkFailure("");setStatus("");setShowFind(false);setShowMore(false);setAlbumQuery("")
-    setInfo(details.get(s.url));setReading(!details.has(s.url))
+    const cached=details.get(s.url)
+    setInfo(cached?.value);setReading(!cached)
     try{
       const data=await retrieve(s)
       if(id!==ticket.current)return
@@ -337,7 +368,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   function backdrop(url:string){
     const full=h+top+bottom
     return <ZStack frame={{width:w,height:full}} clipped offset={{x:0,y:(bottom-top)/2}} allowsHitTesting={false}>
-      <Image imageUrl={url} resizable scaleToFill frame={{width:w,height:full}} clipped blur={55}/>
+      <Picture imageUrl={url} resizable scaleToFill frame={{width:w,height:full}} clipped blur={55}/>
       <RoundedRectangle cornerRadius={0} fill={{colors:["rgba(255,255,255,0.72)","rgba(255,255,255,0.84)","rgba(255,255,255,0.97)"],startPoint:"top",endPoint:"bottom"}}/>
     </ZStack>
   }
@@ -479,7 +510,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       [s.title,s.alt].some(n=>n&&names.includes(norm(n))))
     let found=match((home?.songs||[]).filter(s=>s.artist&&[artist,person?.name,person?.alias].some(n=>n&&norm(n)===norm(s.artist))))
     if(!found.length&&person){
-      const saved=profiles.get(person.url)?.songs
+      const saved=profile(person.url)?.songs
       const songs=saved||await artistReleases(person)
       found=match(songs)
     }
@@ -531,7 +562,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
         <HStack spacing={12} padding={{horizontal:18}}>
           {picks.map(({s,reason})=>
             <ZStack key={s.url} frame={{width:size,height:cardHeight+28}} background="#181818" clipShape={{type:"rect",cornerRadius:20,style:"continuous"}}>
-              <Image imageUrl={s.cover} resizable scaleToFill frame={{width:size,height:cardHeight+28}} clipped blur={25} opacity={.53}/>
+              <Picture imageUrl={s.cover} resizable scaleToFill frame={{width:size,height:cardHeight+28}} clipped blur={25} opacity={.53}/>
               <HStack spacing={14} padding={14} frame={{width:size,height:cardHeight+28}} background={{colors:["rgba(10,10,10,0.05)","rgba(10,10,10,0.56)"],startPoint:{x:0,y:0},endPoint:{x:1,y:.7}}} contentShape="rect">
                 <ZoomButton start={music.zoom.start} layer="release" label={reason+" "+s.title+" "+s.artist} tap={()=>void choose(s)}>{artwork(s.cover,side,side,10)}</ZoomButton>
                 <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",height:cardHeight,alignment:"leading"}}>
@@ -616,7 +647,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
           {Array.from({length:Math.ceil(Math.min(limit,candidates.length)/cols)},(_,r)=><HStack key={String(r)} spacing={12} frame={{maxWidth:"infinity",alignment:"leading"}}>
             {candidates.slice(r*cols,(r+1)*cols).map(m=><Button key={m.url} buttonStyle="plain" action={()=>changeMember(m)}>
               <ZStack alignment="bottomLeading" frame={{width:side,height:side*.61}} background="tertiarySystemFill" clipShape={{type:"rect",cornerRadius:13}}>
-                {!!m.avatar&&<Image imageUrl={m.avatar} resizable scaleToFill frame={{width:side,height:side*.61}} clipped blur={{radius:side*.12,opaque:true}}/>}
+                {!!m.avatar&&<Picture imageUrl={m.avatar} resizable scaleToFill frame={{width:side,height:side*.61}} clipped blur={{radius:side*.12,opaque:true}}/>}
                 <HStack spacing={0} frame={{width:side,height:side*.61}} mask={<RoundedRectangle cornerRadius={0} frame={{width:side,height:side*.61}}
                   fill={{colors:["clear","white"],startPoint:{x:.39,y:.5},endPoint:{x:.61,y:.5}}}/>}>
                   <Spacer/>{artwork(m.avatar,side*.61,side*.61,.1)}

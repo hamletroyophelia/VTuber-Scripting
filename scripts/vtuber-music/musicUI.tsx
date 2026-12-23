@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {ChannelArt} from "./channelArt"
 import {memberTheme} from "./oshi"
 import {PlayerMotion} from "./playerMotion"
@@ -9,7 +10,7 @@ import {ytWatch,openPlayer,releaseLinks} from "./catalogue"
 import {channels,matchSinger,resolveTrack} from "./playback"
 import {DexAccess} from "./access"
 import {dexKey} from "./dexClient"
-import {type Cursor,type SongOrder,cache,homeFresh,cachedHot,cachedSearch,hotSongs,cachedSequence,latest,moreChannels,moreLists,musicHome,readSequence,songSearch,warning} from "./musicData"
+import {type Cursor,type SongOrder,cache,homeFresh,cachedHot,cachedLatest,cachedSearch,hotSongs,cachedSequence,latest,moreChannels,moreLists,musicHome,readSequence,songSearch,warning} from "./musicData"
 import {originalMV,performanceCut,photo,singerOK,sharpArt,streamBadge,streamType,duration,link,playable,songURL,unique,type Discovery,type MusicGroup,type Sequence,type Singer,type SongCut} from "./musicModel"
 import {type PersonalList,moveTrack,playNext,storeQueue,restoreQueue,checkpoint,lastPosition,advance,addTracks,cycle,previous,remove,select,start,toggleShuffle,upcoming,type Order} from "./order"
 import {MediaStage,isMacHost,mediaTarget} from "./stage"
@@ -112,8 +113,8 @@ export function Artwork({url,w,h=w}:{url:string,w:number,h?:number}){
   },[id])
   const hd=id&&portrait?.id===id?portrait.photo:sharpArt(url,w)
   const src=failed===hd?url:hd
-  return <Image key={src} imageUrl={src} resizable aspectRatio={{value:null,contentMode:"fill"}}
-    placeholder={id&&src!==url?<Image imageUrl={url} resizable scaleToFill frame={{width:w,height:h}} clipped/>:undefined}
+  return <Picture key={src} imageUrl={src} resizable aspectRatio={{value:null,contentMode:"fill"}}
+    placeholder={id&&src!==url?<Picture imageUrl={url} resizable scaleToFill frame={{width:w,height:h}} clipped/>:undefined}
     frame={{width:w,height:h}} clipped onError={()=>{if(src!==url)mark(src)}}/>
 }
 function Cover({url,w,h=w,round=false,icon="music.note"}:{url:string,w:number,h?:number,round?:boolean,icon?:string}){
@@ -480,12 +481,14 @@ function SearchRows({a,text,channel,preference,mode="全部"}:{preference?:{curr
     let active=true
     wait(true);fail("")
     const search=!!text||mode!=="全部"||order==="最早发布"
+    const saved=!search&&!offset&&!edge?cachedLatest(channel):undefined
+    if(saved){set(saved.tracks);count(saved.total);offer(saved.more?saved.next:undefined)}
     const cached=search?cachedSearch(text,offset,mode,channel,order,edge):undefined
     const run=()=>{
       const req=cached?Promise.resolve(cached):search?songSearch(text,offset,mode,channel,order,edge):latest({channel,offset})
       req.then(res=>{
         if(!active)return
-        set(old=>unique(old.concat(res.tracks)))
+        set(old=>unique(!offset&&!edge?res.tracks:old.concat(res.tracks)))
         if(!edge)count(res.total)
         offer(res.more?res.next:undefined)
       }).catch(e=>{if(active)fail(warning(e))}).finally(()=>{if(active)wait(false)})
@@ -493,7 +496,7 @@ function SearchRows({a,text,channel,preference,mode="全部"}:{preference?:{curr
     const job=!cached&&text&&!offset&&!edge&&!round?setTimeout(run,240):undefined
     if(job===undefined)run()
     return ()=>{active=false;if(job!==undefined)clearTimeout(job)}
-  },[cursor,order,round])
+  },[cursor,order,round,text,mode,channel])
   const name=text||(mode==="全部"?"全部曲目":mode)
   const capped=following&&following.offset>9970&&(!!text||mode!=="全部"||order==="最早发布")
   return <VStack spacing={7} alignment="leading">
@@ -698,7 +701,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
   const barWidth=dockWidth(a.w), progressWidth=Math.max(0,barWidth-196)
   const motionTap=useRef<()=>void>()
   const toggleSheet=()=>motionTap.current?.()
-  return <PlayerMotion mini={mini} bottom={barBottom} width={a.w} height={height} barWidth={barWidth}
+  return <PlayerMotion mini={mini} video={showStage} bottom={barBottom} width={a.w} height={height} barWidth={barWidth}
     side={side} gap={gap} cover={size=><Cover url={t.art} w={size}/>} art={t.art} title={t.title} artist={t.artist} revision={q.revision}
     fraction={elapsed/Math.max(1,length)} playing={audible} pending={pending} accent={musicRed}
     queue={queueVisible} expand={expand} collapse={done} trigger={motionTap}>
@@ -707,7 +710,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
     glassEffect={mini&&glassBar} clipShape={mini?rect(27):undefined} background={mini?(glassBar?"rgba(255,255,255,0.72)":"regularMaterial"):<ZStack offset={{x:0,y:(a.bottom-a.top)/2}} allowsHitTesting={false} accessibilityHidden>
       <ZStack frame={{width:a.w,height:fullHeight}} clipped>
       <RoundedRectangle cornerRadius={0} fill={playerBase}/>
-      {!!t.art&&<Image key={t.art} imageUrl={t.art} resizable scaleToFill frame={{width:a.w,height:fullHeight*1.55}} blur={48} opacity={.85}/>}
+      {!!t.art&&<Picture key={t.art} imageUrl={t.art} resizable scaleToFill frame={{width:a.w,height:fullHeight*1.55}} blur={48} opacity={.85}/>}
       <RoundedRectangle cornerRadius={0} fill={{colors:["rgba(255,255,255,0.70)","rgba(255,255,255,0.86)",playerBase],startPoint:"top",endPoint:"bottom"}}/>
       </ZStack>
     </ZStack>}>

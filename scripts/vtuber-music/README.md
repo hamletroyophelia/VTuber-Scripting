@@ -48,6 +48,11 @@ Review saved music entries and resume playback. Library data is stored locally b
 Search artists, songs and releases, then open a result for details or playback. Some details and platform links require online data sources.
 
 ### 播放器 / Player
+
+上滑迷你播放器展开，下拉歌曲封面收起。图片会保存在本机，最多 240 张、合计 24 MiB。再次打开时可复用艺人作品、专辑曲目、平台链接和已匹配的演唱信息。音视频仍需联网播放。
+
+Swipe up on the mini player to expand it and drag the song cover down to collapse it. The device caches up to 240 images within 24 MiB and reuses artist catalogs, track lists, platform links and matched performances. Streaming still requires a connection.
+
 播放支持的歌回、MV、歌曲或电台；可查看曲目信息及发行平台链接。实际播放能力取决于内容来源和网络可用性。
 
 Play supported karaoke streams, MVs, songs or radio, and view track details and release-platform links. Playback depends on source availability and network access.

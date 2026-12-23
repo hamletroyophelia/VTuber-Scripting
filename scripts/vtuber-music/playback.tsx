@@ -1,7 +1,8 @@
+import {publicCache} from "./publicCache"
 import {orgKey,getOrg} from "./org"
 import {Button,HStack,Image,ProgressView,Text,VStack,useEffect,useState} from "scripting"
 import {moreChannels,songSearch,warning} from "./musicData"
-import {singerOK,photo,playable,unique,type Singer,type SongCut,type Sequence} from "./musicModel"
+import {validCut,singerOK,photo,playable,unique,type Singer,type SongCut,type Sequence} from "./musicModel"
 
 const normalize=(s:string)=>s.normalize("NFKC").toLowerCase().replace(/[\s·・.‐’'\-]/g,"")
 let directory:Singer[]|undefined,loading:Promise<Singer[]>|undefined
@@ -61,14 +62,16 @@ export function samePerformance(cuts:SongCut[],who:Singer|undefined,titles:strin
   const wanted=new Set(titles.flatMap(titleKeys).filter(Boolean))
   return cuts.filter(c=>c.channel===who.id&&titleKeys(c.title).some(name=>wanted.has(name)))
 }
-const resolved=new Map<string,{at:number,tracks:SongCut[]}>()
+const resolved=publicCache<SongCut[]>("resolved",48,rows=>Array.isArray(rows)&&rows.length>0&&rows.length<=20&&
+  rows.every(row=>validCut(row)&&typeof row.mv==="boolean"&&singerOK(row.channel)&&typeof row.art==="string"),86400000)
 const pending=new Map<string,Promise<SongCut[]>>()
 export async function resolveTrack(title:string,artist:string,alias="",alt="",karaokeOnly=false){
   const singer=matchSinger(await channels(),[artist,alias])
   if(!singer)return []
   const key=JSON.stringify([singer.id,normalize(title),normalize(alt),karaokeOnly])
   const hit=resolved.get(key)
-  if(hit&&Date.now()-hit.at<600000)return hit.tracks
+  const saved=samePerformance(hit?.value??[],singer,[title,alt]).filter(row=>!karaokeOnly||!row.mv)
+  if(hit&&saved?.length&&Date.now()-hit.at<600000)return saved
   const active=pending.get(key)
   if(active)return active
   async function lookup(who:Singer){
@@ -84,13 +87,10 @@ export async function resolveTrack(title:string,artist:string,alias="",alt="",ka
       if(matches.length)break
     }
     const tracks=unique(matches)
-    if(tracks.length){
-      if(resolved.size>=80)resolved.delete(resolved.keys().next().value!)
-      resolved.set(key,{at:Date.now(),tracks})
-    }
+    if(tracks.length)resolved.put(key,tracks)
     return tracks
   }
-  const job=lookup(singer).finally(()=>pending.delete(key))
+  const job=lookup(singer).catch(e=>{if(saved?.length)return saved;throw e}).finally(()=>pending.delete(key))
   pending.set(key,job)
   return job
 }
