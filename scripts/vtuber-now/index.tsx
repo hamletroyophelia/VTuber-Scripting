@@ -5,7 +5,7 @@ import {WorkCover,WorksBoard,LiveBoard,byAudience} from "./discovery"
 import {Board,savedMetric,type Entry} from "./ranking"
 import {loadChannel} from "./channelInfo"
 import {today,compact,iso,Switch} from "./trend"
-import {flushHistory,backfill,points,record,recentUploads,type Upload} from "./channelHistory"
+import {flushHistory,backfill,points,monthly,record,recentUploads,type Upload} from "./channelHistory"
 import {orgKey,getOrg,isHolo} from "./org"
 import {installMemberPages,StatusPill,Portrait,MemberBanner,IdolPage} from "./member"
 import {useFollowChanges} from "./memberRoute"
@@ -106,14 +106,22 @@ function useDirectory(){
   return channels
 }
 async function fillHistory(ordered:ReturnType<typeof directory>,active:()=>boolean,update:()=>void,refreshViews:boolean){
-  let updated=0
-  for(let i=0;i<ordered.length&&active();i+=2){
-    await Promise.all(ordered.slice(i,i+2).map(async c=>{
+  let cursor=0,updated=0
+  const fallback:string[]=[]
+  async function worker(){
+    while(active()&&cursor<ordered.length){
+      const c=ordered[cursor++]
       await backfill(c.id)
-      if(active()&&refreshViews&&points(c.id,2).at(-1)?.[0]!==today())await loadChannel(c.id).catch(()=>{})
-    }))
-    if(active()&&(i+2>=ordered.length||Date.now()-updated>=900)){updated=Date.now();update()}
+      if(refreshViews&&points(c.id,2).at(-1)?.[0]!==today())fallback.push(c.id)
+      if(active()&&Date.now()-updated>=900){updated=Date.now();update()}
+    }
+    while(active()&&fallback.length){
+      await loadChannel(fallback.shift()!).catch(()=>{})
+      if(active()&&Date.now()-updated>=900){updated=Date.now();update()}
+    }
   }
+  await Promise.all([worker(),worker()])
+  if(active())update()
 }
 function HotWorks({play,query}:{play:ReturnType<typeof useVideoSheet>["play"],query:string}){
   const channels=useDirectory()
@@ -141,7 +149,7 @@ function ChannelRanking({channels,changed,play,section}:{section:number,play:Ret
     if(section===1)return
     const at=Storage.get<number>(orgKey("holodex_channels_v2")+"_at")
     if(at&&at<=Date.now()){
-      record(channels.filter(c=>!points(c.id,1).length),at)
+      record(channels,at)
       tick(v=>v+1)
     }
     wait(true)
@@ -151,6 +159,7 @@ function ChannelRanking({channels,changed,play,section}:{section:number,play:Ret
   const entries:Entry[]=useMemo(()=>ordered.map(c=>{
     const p=profileFor(c.name,c.photo||"",c)
     return {id:c.id,name:p.name,color:memberColor(org,c.id,p.name,c.english_name),points:section===1?[]:points(c.id,metric?2:1),
+      monthly:section===1?undefined:monthly(c.id,metric?2:1),
       works:(open:boolean,date:number)=><RankedWorks key={c.id} id={c.id} open={open} date={date}
         play={v=>play({id:v.id,title:v.title,channel:c.id,talent:p.name,avatar:c.photo,type:"video"})}/>,
       portrait:(link=false)=> <NavigationLink buttonStyle="plain" accessibilityLabel={p.name+" 的主页"} destination={<IdolPage name={p.name} channelId={c.id} avatar={p.illustration} onChanged={changed}/>}>
