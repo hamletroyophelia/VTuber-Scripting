@@ -1,3 +1,4 @@
+import {Picture} from "./picture"
 import {useColorScheme} from "scripting"
 import {memberTheme,memberColor} from "./oshi"
 import {WorkCover,WorksBoard,LiveBoard,byAudience} from "./discovery"
@@ -264,7 +265,7 @@ function StreamDetail({ stream, width, onFollowChanged }: { stream: Stream; widt
         <VStack spacing={12} padding={{ horizontal: 18 }}>
           <NavigationLink destination={<IdolPage name={stream.talent} channelId={stream.channel} avatar={stream.avatar} onChanged={onFollowChanged} />} buttonStyle="plain">
             <HStack spacing={14} padding={16} frame={{ maxWidth: "infinity" }} background="secondarySystemGroupedBackground" clipShape={{ type: "rect", cornerRadius: 18, style: "continuous" }}>
-              <Image imageUrl={stream.avatar} resizable={true} scaleToFill={true} frame={{ width: 56, height: 56 }} clipShape="circle" />
+              <Picture imageUrl={stream.avatar} resizable={true} scaleToFill={true} frame={{ width: 56, height: 56 }} clipShape="circle" />
               <VStack alignment="leading" spacing={4} frame={{ maxWidth: "infinity" }}>
                 <Text font={18} fontWeight="bold" foregroundStyle="label">{stream.talent}</Text>
                 <Text font={13} foregroundStyle="secondaryLabel">成员主页 · 关注 · 频道会员</Text>
