@@ -49,9 +49,9 @@ Search artists, songs and releases, then open a result for details or playback. 
 
 ### 播放器 / Player
 
-上滑迷你播放器展开，下拉歌曲封面收起。图片会保存在本机，最多 240 张、合计 24 MiB。再次打开时可复用艺人作品、专辑曲目、平台链接和已匹配的演唱信息。音视频仍需联网播放。
+上滑迷你播放器展开，下拉歌曲封面收起。上滑封面打开待播队列，从队列上方的播放器工具栏下拉返回。图片会保存在本机，最多 240 张、合计 24 MiB。再次打开时可复用艺人作品、专辑曲目、平台链接和已匹配的演唱信息。音视频仍需联网播放。
 
-Swipe up on the mini player to expand it and drag the song cover down to collapse it. The device caches up to 240 images within 24 MiB and reuses artist catalogs, track lists, platform links and matched performances. Streaming still requires a connection.
+Swipe up on the mini player to expand it and drag the song cover down to collapse it. Swipe up on the cover for the queue and down on the top toolbar to return. The device caches up to 240 images within 24 MiB and reuses artist catalogs, track lists, platform links and matched performances. Streaming still requires a connection.
 
 播放支持的歌回、MV、歌曲或电台；可查看曲目信息及发行平台链接。实际播放能力取决于内容来源和网络可用性。
 

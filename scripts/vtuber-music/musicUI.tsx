@@ -101,7 +101,7 @@ function keyFor(page:Screen){
   }
 }
 const labels={credit:"艺人",match:"匹配演出",queue:"播放队列",personal:"我的歌单",library:"我的音乐",channels:"探索频道",access:"数据源设置",lookup:"搜索音乐",detail:"播放列表",channel:"艺人",all:"更多"}
-export function Artwork({url,w,h=w}:{url:string,w:number,h?:number}){
+export function Artwork({url,w,h=w,priority=false}:{url:string,w:number,h?:number,priority?:boolean}){
   const [failed,mark]=useState("")
   const id=w>=100?url.match(/^https:\/\/holodex\.net\/statics\/channelImg\/(UC[\w-]{22})\/200\.png$/)?.[1]:undefined
   const [portrait,setPortrait]=useState<Singer>()
@@ -113,14 +113,15 @@ export function Artwork({url,w,h=w}:{url:string,w:number,h?:number}){
   },[id])
   const hd=id&&portrait?.id===id?portrait.photo:sharpArt(url,w)
   const src=failed===hd?url:hd
-  return <Picture key={src} imageUrl={src} resizable aspectRatio={{value:null,contentMode:"fill"}}
-    placeholder={id&&src!==url?<Picture imageUrl={url} resizable scaleToFill frame={{width:w,height:h}} clipped/>:undefined}
+  return <Picture priority={priority||w>=240} key={src} imageUrl={src} resizable aspectRatio={{value:null,contentMode:"fill"}}
+    scaleEffect={w===h&&w>=240&&src.endsWith("/hqdefault.jpg")?1.35:1}
+    placeholder={(id||w>=240)&&src!==url?<Picture priority={w>=240} imageUrl={url} resizable aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={w===h&&url.endsWith("/hqdefault.jpg")?1.34:1} frame={{width:w,height:h}} clipped/>:undefined}
     frame={{width:w,height:h}} clipped onError={()=>{if(src!==url)mark(src)}}/>
 }
-function Cover({url,w,h=w,round=false,icon="music.note"}:{url:string,w:number,h?:number,round?:boolean,icon?:string}){
+function Cover({url,w,h=w,round=false,icon="music.note",priority=false}:{url:string,w:number,h?:number,round?:boolean,icon?:string,priority?:boolean}){
   return <ZStack background={iconStyle} frame={{width:w,height:h}} clipShape={rect(round?w/2:Math.min(15,w*.13))}>
     <Image systemName={icon} font={Math.min(28,w*.42)} foregroundStyle="secondaryLabel"/>
-    {!!url&&<Artwork url={url} w={w} h={h}/>}
+    {!!url&&<Artwork priority={priority} url={url} w={w} h={h}/>}
   </ZStack>
 }
 function Tool({symbol,label,tap,active=false}:{symbol:string,label:string,tap:()=>void,active?:boolean}){
@@ -203,7 +204,7 @@ function TrackCell({a,t,tap,compact=false,queued=false}:{a:Actions,t:SongCut,tap
   const source=useRef<Box>()
   function open(){if(!queued)a.zoom("song",source.current);tap()}
   return <HStack spacing={10} frame={{maxWidth:"infinity",minHeight:compact?56:64}}>
-    <ZoomButton source={source} start={queued?()=>{}:a.zoom} layer="song" label={label} tap={tap}><HStack frame={{minWidth:44,minHeight:52}} contentShape="rect"><Cover url={t.art} w={compact?38:queued?44:48}/></HStack>
+    <ZoomButton source={source} start={queued?()=>{}:a.zoom} layer="song" label={label} tap={tap}><HStack frame={{minWidth:44,minHeight:52}} contentShape="rect"><Cover priority={queued} url={t.art} w={compact?38:queued?44:48}/></HStack>
     </ZoomButton>
     <VStack spacing={0} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
       <Button buttonStyle="plain" accessibilityLabel={label+" "+t.artist} action={open}>
@@ -642,7 +643,11 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
   const target=songTarget(t)
   const fullHeight=height+a.top+a.bottom
   const {side,gap,inset,compact}=playerLayout(a.w,height-(issue&&!video?52:0),platforms)
-  const screen=video?Math.max(202,Math.min(height*.54,a.w*.88,height-340)):Math.max(202,Math.min(a.w*9/16,height*.36))
+  // Keep one media viewport across mode changes, even while the cover is visible.
+  const screen=Math.max(202,Math.min(a.w*9/16,height*.54))
+  const segment=Math.max(44,Math.min(78,(a.w-232)/2))
+  const swap=useMemo(()=>Animation.spring({duration:.28,bounce:.025}),[])
+  const modeMotion={animation:swap,value:queueVisible?"queue":video?"video":"song"}
   function togglePlayback(){
     if(q.finished){change({...q,revision:q.revision+1,finished:false});return}
     control.current?.(!audible)
@@ -701,7 +706,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
   const barWidth=dockWidth(a.w), progressWidth=Math.max(0,barWidth-196)
   const motionTap=useRef<()=>void>()
   const toggleSheet=()=>motionTap.current?.()
-  return <PlayerMotion mini={mini} video={showStage} bottom={barBottom} width={a.w} height={height} barWidth={barWidth}
+  return <PlayerMotion mini={mini} video={showStage} showQueue={reveal} bottom={barBottom} width={a.w} height={height} barWidth={barWidth}
     side={side} gap={gap} cover={size=><Cover url={t.art} w={size}/>} art={t.art} title={t.title} artist={t.artist} revision={q.revision}
     fraction={elapsed/Math.max(1,length)} playing={audible} pending={pending} accent={musicRed}
     queue={queueVisible} expand={expand} collapse={done} trigger={motionTap}>
@@ -710,28 +715,31 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
     glassEffect={mini&&glassBar} clipShape={mini?rect(27):undefined} background={mini?(glassBar?"rgba(255,255,255,0.72)":"regularMaterial"):<ZStack offset={{x:0,y:(a.bottom-a.top)/2}} allowsHitTesting={false} accessibilityHidden>
       <ZStack frame={{width:a.w,height:fullHeight}} clipped>
       <RoundedRectangle cornerRadius={0} fill={playerBase}/>
-      {!!t.art&&<Picture key={t.art} imageUrl={t.art} resizable scaleToFill frame={{width:a.w,height:fullHeight*1.55}} blur={48} opacity={.85}/>}
+      {!!t.art&&<Picture priority key={t.art} imageUrl={t.art} resizable scaleToFill frame={{width:a.w,height:fullHeight*1.55}} blur={48} opacity={.85}/>}
       <RoundedRectangle cornerRadius={0} fill={{colors:["rgba(255,255,255,0.70)","rgba(255,255,255,0.86)",playerBase],startPoint:"top",endPoint:"bottom"}}/>
       </ZStack>
     </ZStack>}>
     <HStack spacing={6} padding={{horizontal:12}} frame={{height:mini?0:52}} clipped opacity={mini?0:1} accessibilityHidden={mini} allowsHitTesting={!mini}>
-      <Tool label={queueVisible?"返回播放":"收起播放器"} symbol={queueVisible?"chevron.left":"chevron.down"} tap={toggleSheet}/>
-      <Spacer/>
-      <HStack spacing={0} padding={4} background={iconStyle} clipShape="capsule">
-        {[false,true].map(v=><Button key={String(v)} buttonStyle="plain" accessibilityLabel={v?(t.mv?"观看 MV":"观看歌回"):"歌曲模式"} action={()=>{reveal(false);setVideo(v)}}>
-          <Text font={14} fontWeight="semibold" frame={{width:Math.min(78,(a.w-(showStage?210:160))/2),height:36}} foregroundStyle={video===v?"white":"label"} background={video===v?musicRed:"clear"} clipShape="capsule" contentShape="rect">{v?(t.mv?"MV":"歌回"):"歌曲"}</Text>
-        </Button>)}
-      </HStack>
-      <Spacer/>
-      {showStage&&<Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={()=>void openVideo()}>
+      <HStack frame={{width:94,alignment:"leading"}}><Tool label={queueVisible?"返回播放":"收起播放器"} symbol={queueVisible?"chevron.left":"chevron.down"} tap={toggleSheet}/></HStack>
+      <Spacer minLength={0}/>
+      <ZStack alignment="leading" padding={4} background={iconStyle} clipShape="capsule">
+        <RoundedRectangle cornerRadius={18} fill={musicRed} frame={{width:segment,height:36}}
+          offset={{x:video?segment:0,y:0}} animation={{animation:swap,value:video}} allowsHitTesting={false}/>
+        <HStack spacing={0}>
+          {[false,true].map(v=><Button key={String(v)} buttonStyle="plain" accessibilityLabel={v?(t.mv?"观看 MV":"观看歌回"):"歌曲模式"} action={()=>{if(queueVisible)reveal(false);if(v!==video)setVideo(v)}}>
+            <Text font={14} fontWeight="semibold" frame={{width:segment,height:36}} foregroundStyle={video===v?"white":"label"} contentShape="rect">{v?(t.mv?"MV":"歌回"):"歌曲"}</Text>
+          </Button>)}
+        </HStack>
+      </ZStack>
+      <Spacer minLength={0}/>
+      <Button buttonStyle="plain" accessibilityLabel="在 YouTube 打开" action={()=>void openVideo()}>
         <VStack frame={{width:44,height:44}} contentShape="rect"><YouTubeIcon/></VStack>
-      </Button>}
+      </Button>
       <Menu buttonStyle="plain" accessibilityLabel="更多操作" label={<Image systemName="ellipsis" font={18} frame={{width:44,height:44}} contentShape="rect"/>}>
         {!isMacHost&&<Button title={resumeOnReturn?"关闭返回续播":"开启返回续播"} systemImage="play.circle" action={()=>{
           Storage.set("dex_resume_on_return",!resumeOnReturn)
           setResumeOnReturn(!resumeOnReturn)
         }}/>}
-        {!showStage&&<Button title="在 YouTube 打开" systemImage="play.rectangle" action={()=>void openVideo()}/>}
         <Button title="恢复播放器声音" systemImage="speaker.wave.3.fill" action={()=>control.current?.("restoreSound")}/>
         <Button title="后退十秒" disabled={length<=1} systemImage="gobackward.10" action={()=>jump(-10)}/>
         <Button title="前进十秒" disabled={length<=1} systemImage="goforward.10" action={()=>jump(10)}/>
@@ -739,8 +747,8 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
         {!!t.original&&<Text>{"原唱 · "+t.original}</Text>}
       </Menu>
     </HStack>
-    <RoundedRectangle cornerRadius={0} fill="clear" frame={{height:showStage?screen+(issue?78:0):0}} allowsHitTesting={false}/>
-    {showStage&&!issue&&!!buffer&&<Text font={13} foregroundStyle="secondaryLabel" frame={{height:28}}>{buffer}</Text>}
+    <RoundedRectangle cornerRadius={0} fill="clear" animation={modeMotion} frame={{height:showStage?screen+(issue?78:0):0}} allowsHitTesting={false}/>
+
     {mini?<VStack spacing={0}>
       <HStack spacing={0} padding={{horizontal:9}} frame={{height:54}}>
       <VStack spacing={0} frame={{maxWidth:"infinity"}}>
@@ -759,12 +767,14 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
     </VStack>:
     <ScrollView frame={{maxHeight:"infinity"}} scrollIndicator="hidden">
       <VStack spacing={gap} padding={{top:gap,horizontal:inset,bottom:12}} frame={{width:a.w}}>
-        {queueVisible?<VStack spacing={8}>
+        <ZStack animation={modeMotion} frame={{height:queueVisible?Math.max(side,180):video?0:side}} clipped>
+        {queueVisible?<VStack spacing={8} transition={Transition.opacity().combined(Transition.offset({x:0,y:64}))}>
           <ScrollView frame={{height:Math.max(side,180)-9}}>
           <Upcoming a={a} q={q} change={change} waiting={waiting} open={()=>reveal(false)}/>
           </ScrollView>
           <Divider/>
-        </VStack>:!video&&<Cover url={t.art} w={side}/>}
+        </VStack>:!video&&<VStack transition={Transition.opacity().combined(Transition.offset({x:0,y:-24}))}><Cover url={t.art} w={side} priority/></VStack>}
+        </ZStack>
         <HStack spacing={10}>
           <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}>
             {variant?<VStack alignment="leading" spacing={2} accessibilityLabel={t.title}>
@@ -817,7 +827,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
           </ZStack>
           <HStack>
             <Text font={12} foregroundStyle="rgba(0,0,0,0.65)">{duration(elapsed)}</Text><Spacer/>
-            {!showStage&&!!buffer&&<Text font={12} {...oneLine}>{buffer}</Text>}
+            {!!buffer&&<Text font={12} {...oneLine}>{buffer}</Text>}
             <Spacer/><Text font={12} foregroundStyle="rgba(0,0,0,0.65)">{duration(length)}</Text>
           </HStack>
         </VStack>}
@@ -845,7 +855,7 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
     <RoundedRectangle cornerRadius={27} fill="#FFFFFF" frame={{width:barWidth,height:54}} opacity={mini?1:0} zIndex={-0.5} allowsHitTesting={false}/>
     <VStack key="media" offset={{x:0,y:showStage?52:0}} frame={{width:mini?barWidth:a.w,height:mini?54:screen+(showStage&&issue?78:0)}} clipped zIndex={showStage?1:-1} accessibilityHidden={!showStage} allowsHitTesting={showStage}>
       <MediaStage resumeOnReturn={resumeOnReturn} retry={retry} clipStart={t.start} onBuffer={setBuffer} onMessage={reportIssue} height={screen} control={control} revision={q.revision} id={t.video} start={position} end={t.end} auto
-        onPosition={seconds=>{if(drag.current!==undefined)return;setProgress({revision:q.revision,seconds});resume.current={revision:q.revision,seconds};checkpoint(q,seconds)}}
+        onPosition={seconds=>{if(drag.current!==undefined||resume.current?.revision===q.revision&&resume.current.seconds===seconds&&progress.seconds===seconds)return;setProgress({revision:q.revision,seconds});resume.current={revision:q.revision,seconds};checkpoint(q,seconds)}}
         onPause={()=>{loaded(q.revision);mark(-1)}}
         onStart={()=>{loaded(q.revision);mark(q.revision);if(recorded.current!==q.revision){recorded.current=q.revision;remember(t)}}}
         onEnd={()=>{mark(-1);void skip(false)}}/>

@@ -41,7 +41,7 @@ VTuber Now 汇集直播、预告、回放、投稿视频与多语切片，支持
 
 在 iPhone 上拖动画面或工具栏上下切换小窗和展开模式。弹幕、关联列表可以独立滚动。缩略图、头像、频道横幅以及近期视频标题、作者频道和切片关联会在本机复用。图片缓存上限为 240 张、24 MiB，不包含视频文件。
 
-YouTube 在站内无外框播放；有 HTTPS 视频直链 MP4、M4V、MOV 或 M3U8 时使用系统播放器。「更多」菜单支持添加直链、切回 YouTube 和重新加载；仅在用户选择时外跳 YouTube。
+收起后点视频标题即可重新展开。YouTube 在站内无外框播放；有 HTTPS 视频直链 MP4、M4V、MOV 或 M3U8 时使用系统播放器。「更多」菜单支持添加直链、切回 YouTube 和重新加载；仅在用户选择时外跳 YouTube。
 
 ## 直播弹幕
 
@@ -83,7 +83,7 @@ Small, medium and large widgets show up to 1, 2 and 5 local live streams, priori
 
 ## Playback
 
-On iPhone, drag the video or toolbar down to collapse the player or up to expand it. Chat and related videos scroll independently. Recent titles, channel links, clip references, thumbnails, avatars and banners are cached locally. The artwork cache holds up to 240 images or 24 MiB. Video files are excluded.
+On iPhone, drag the video or toolbar down to collapse the player or up to expand it. Tap the compact title to reopen the player. Chat and related videos scroll independently. Recent titles, channel links, clip references, thumbnails, avatars and banners are cached locally. The artwork cache holds up to 240 images or 24 MiB. Video files are excluded.
 
 YouTube plays in-app without an outer frame. HTTPS direct MP4, M4V, MOV and M3U8 links use the system player. The More menu can add a direct link, switch back to YouTube or reload; YouTube opens externally only when the user chooses it.
 

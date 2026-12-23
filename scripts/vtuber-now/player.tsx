@@ -308,7 +308,7 @@ function Links({v,clip,go,embedded}:{embedded?:boolean,v:Video,clip:boolean,go:(
         {!loading&&!error&&!rows.length&&<Text font={14} foregroundStyle="secondaryLabel">{!dexKey()?"请在数据源设置中连接 Holodex":clip?"暂未收录原片":"暂未收录切片"}</Text>}
         {shown.slice(0,limit).map(r=><HStack key={r.id} spacing={10} frame={{maxWidth:"infinity",minHeight:68}}><Button buttonStyle="plain" accessibilityLabel={(clip?"播放原片 ":"播放烤肉 ")+r.title} action={()=>go(r)}>
 
-            <Picture imageUrl={"https://i.ytimg.com/vi/"+r.id+"/mqdefault.jpg"} resizable scaleToFill frame={{width:108,height:61}} clipped clipShape={{type:"rect",cornerRadius:8}}/>
+            <Picture priority imageUrl={"https://i.ytimg.com/vi/"+r.id+"/mqdefault.jpg"} resizable scaleToFill frame={{width:108,height:61}} clipped clipShape={{type:"rect",cornerRadius:8}}/>
           </Button>
             <VStack spacing={2} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
               <Button buttonStyle="plain" action={()=>go(r)}><Text frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect" font={14} lineLimit={2} fontWeight="semibold" multilineTextAlignment="leading">{r.title}</Text></Button>

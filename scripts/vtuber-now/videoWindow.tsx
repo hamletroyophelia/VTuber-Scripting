@@ -1,4 +1,4 @@
-import {AppEvents,DragGesture,VStack,ZStack,Text,useMemo,useRef,useState,useEffect,type VirtualNode} from "scripting"
+import {Button,HStack,Image,AppEvents,DragGesture,VStack,ZStack,Text,useMemo,useRef,useState,useEffect,type VirtualNode} from "scripting"
 
 const motion={step:.75,start:9,projection:.16,snap:.29,threshold:.28,minimum:56,maximum:132}
 export function destination(compact:boolean,dy:number,speed:number,travel:number){
@@ -53,18 +53,25 @@ export function VideoWindow(p:WindowProps){
       reset()
     }),[travel,p.compact,p.request])
   const y=shift??base
+  const fraction=travel?Math.min(1,y/travel):0
+  const scale=1-fraction*Math.min(.04,16/p.width)
   const visibility=Math.min(1,Math.max(0,(travel-y)/Math.min(150,travel||1)))
   const detail=travel===0&&!p.compact?1:visibility
   const transition={animation:shift===undefined?Animation.spring({duration:motion.snap,bounce:.025}):Animation.linear(0),value:y}
   return <VStack spacing={0} frame={{width:p.width,height:p.height,alignment:"top"}}
     background="systemBackground" foregroundStyle="label"
-    clipShape={{type:"rect",cornerRadius:Math.min(30,y*.24),style:"continuous"}}
-    offset={{x:0,y}} animation={transition}>
+    clipShape={{type:"rect",cornerRadius:26*fraction,style:"continuous"}}
+    scaleEffect={{x:scale,y:scale,anchor:"top"}} offset={{x:0,y}} animation={transition}>
     <VStack spacing={0} contentShape="rect" simultaneousGesture={Device.isMac?undefined:gesture}>{p.header}</VStack>
     <ZStack alignment="top" frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}} clipped>
-      <Text font={14} fontWeight="semibold" lineLimit={1} padding={{horizontal:14}}
-        frame={{height:44,maxWidth:"infinity",alignment:"leading"}} opacity={1-detail}
-        accessibilityHidden={!p.compact} allowsHitTesting={false}>{p.title}</Text>
+      <Button buttonStyle="plain" accessibilityLabel={"展开视频 · "+p.title} action={()=>p.resize(false)}
+        opacity={1-detail} accessibilityHidden={!p.compact} allowsHitTesting={p.compact&&shift===undefined}
+        simultaneousGesture={Device.isMac?undefined:gesture}>
+        <HStack spacing={8} padding={{horizontal:14}} frame={{height:44}} contentShape="rect">
+          <Text font={14} fontWeight="semibold" lineLimit={1} frame={{maxWidth:"infinity",alignment:"leading"}}>{p.title}</Text>
+          <Image systemName="chevron.up" font={12} fontWeight="semibold" foregroundStyle="secondaryLabel"/>
+        </HStack>
+      </Button>
       <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} clipped
         opacity={detail} accessibilityHidden={p.compact} allowsHitTesting={!p.compact&&shift===undefined}>
         {p.body}

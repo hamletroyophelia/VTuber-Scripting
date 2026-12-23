@@ -7,9 +7,41 @@ const prefix="vt_music_picture_v1_"
 type Entry={key:string,at:number,size:number}
 const images=new Map<string,Entry>()
 const pending=new Map<string,{task:Promise<UIImage|null>,listeners:Set<()=>boolean>}>()
+// Retain a few decoded covers across transitions. Disk remains the fallback.
+const hot=new Map<string,{image:UIImage,until:number,cost:number}>()
+const memoryBudget=12*1024*1024
+function retain(url:string,image:UIImage,until:number){
+  const cost=image.width*image.height*(image.scale||1)**2*4
+  if(!Number.isFinite(cost)||cost<=0||cost>memoryBudget||until<=Date.now())return
+  hot.delete(url)
+  hot.set(url,{image,until,cost})
+  let used=0
+  for(const entry of hot.values())used+=entry.cost
+  while(used>memoryBudget||hot.size>24){
+    const key=hot.keys().next().value!
+    used-=hot.get(key)!.cost
+    hot.delete(key)
+  }
+}
+function recent(url:string){
+  const entry=hot.get(url)
+  if(!entry)return
+  hot.delete(url)
+  if(entry.until<=Date.now())return
+  hot.set(url,entry)
+  return entry.image
+}
 let opened=false
 const missing=new Map<string,number>()
-const waiting:(()=>void)[]=[]
+const waiting:{id:string,ready:()=>void,urgent?:boolean}[]=[]
+function prioritize(id:string){
+  const index=waiting.findIndex(entry=>entry.id===id)
+  if(index<0||waiting[index].urgent)return
+  const [entry]=waiting.splice(index,1)
+  entry.urgent=true
+  const first=waiting.findIndex(item=>!item.urgent)
+  waiting.splice(first<0?waiting.length:first,0,entry)
+}
 let active=0
 function cacheID(url:string){
   let a=2166136261,b=5381
@@ -45,7 +77,7 @@ function open(){
   opened=true
 }
 async function download(id:string,url:string,listeners:Set<()=>boolean>){
-  if(active>=limits.parallel)await new Promise<void>(ready=>waiting.push(ready))
+  if(active>=limits.parallel)await new Promise<void>(ready=>waiting.push({id,ready}))
   else active++
   try{
     if(![...listeners].some(alive=>alive()))return null
@@ -71,14 +103,16 @@ async function download(id:string,url:string,listeners:Set<()=>boolean>){
     return image
   }finally{
     const next=waiting.shift()
-    if(next)next()
+    if(next)next.ready()
     else active--
   }
 }
-export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>boolean){
+export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>boolean,priority=false){
   if(!/^https:\/\/(?:i\d?\.ytimg\.com|(?:[\w-]+\.)*holodex\.net|[\w.-]+\.mzstatic\.com|i\.scdn\.co|[\w-]+\.spotifycdn\.com|yt3\.(?:ggpht\.com|googleusercontent\.com)|hololive\.hololivepro\.com|schedule\.hololive\.tv)\//i.test(url))return null
-  open()
   if(!alive())return null
+  const cached=recent(url)
+  if(cached)return cached
+  open()
   const id=cacheID(url),old=images.get(id)
   const ttl=url.includes("ytimg.com/")?limits.cover:limits.avatar
   let stale:UIImage|null=null
@@ -86,7 +120,7 @@ export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>bo
     const data=Storage.getData(old.key)
     const decoded=data&&data.length===old.size?UIImage.fromData(data):null
     if(decoded){
-      if(Date.now()-old.at<ttl)return decoded
+      if(Date.now()-old.at<ttl){retain(url,decoded,old.at+ttl);return decoded}
       stale=decoded
       show(decoded)
     }else{discard(old.key);images.delete(id)}
@@ -98,18 +132,22 @@ export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>bo
     job={listeners,task:download(id,url,listeners).finally(()=>pending.delete(id))}
     pending.set(id,job)
   }
+  if(priority)prioritize(id)
   job.listeners.add(alive)
-  return await job.task.catch(()=>null)||stale
+  const image=await job.task.catch(()=>null)
+  if(image&&alive())retain(url,image,Date.now()+ttl)
+  return image||stale
 }
-type Props=Extract<ImageProps,{imageUrl:unknown}>&CommonViewProps&{imageUrl:string}
-export function Picture({imageUrl,placeholder,onError,...props}:Props){
-  const [hit,set]=useState<{url:string,image:UIImage|null}>()
+type Props=Extract<ImageProps,{imageUrl:unknown}>&CommonViewProps&{imageUrl:string,priority?:boolean}
+export function Picture({imageUrl,priority,placeholder,onError,...props}:Props){
+  const [hit,set]=useState<{url:string,image:UIImage|null} | undefined>(()=>{const image=recent(imageUrl);return image?{url:imageUrl,image}:undefined})
   useEffect(()=>{
+    if(hit?.url===imageUrl&&hit.image&&recent(imageUrl)===hit.image)return
     let active=true
     const show=(image:UIImage|null)=>{if(active)set({url:imageUrl,image})}
-    void picture(imageUrl,show,()=>active).then(show,()=>show(null))
+    void picture(imageUrl,show,()=>active,priority).then(show,()=>show(null))
     return ()=>{active=false}
-  },[imageUrl])
+  },[imageUrl,priority])
   if(!hit||hit.url!==imageUrl)return placeholder??<VStack frame={props.frame} background="secondarySystemFill"/>
   if(hit.image)return <Image {...props} image={hit.image}/>
   return <Image {...props} imageUrl={imageUrl} placeholder={placeholder} onError={onError}/>
