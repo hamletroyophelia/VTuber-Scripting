@@ -108,7 +108,7 @@ async function download(id:string,url:string,listeners:Set<()=>boolean>){
   }
 }
 export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>boolean,priority=false){
-  if(!/^https:\/\/(?:i\d?\.ytimg\.com|yt3\.(?:ggpht\.com|googleusercontent\.com)|hololive\.hololivepro\.com|schedule\.hololive\.tv)\//i.test(url))return null
+  if(!/^https:\/\/holodex\.net\/statics\/channelImg\/UC[\w-]{22}\/200\.png$/.test(url)&&!/^https:\/\/(?:i\d?\.ytimg\.com|yt3\.(?:ggpht\.com|googleusercontent\.com)|hololive\.hololivepro\.com|schedule\.hololive\.tv)\//i.test(url))return null
   if(!alive())return null
   const cached=recent(url)
   if(cached)return cached

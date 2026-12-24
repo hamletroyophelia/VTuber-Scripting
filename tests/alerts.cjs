@@ -1,7 +1,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),ts=require("typescript")
 const root=fs.existsSync("scripts/VTuber Now")?"scripts/VTuber Now":"scripts/vtuber-now"
 const stream={id:"ABCDEFGHIJK",talent:"A",title:"concert",url:"https://www.youtube.com/watch?v=ABCDEFGHIJK",isLive:false,start:Date.now()+3600000}
-function setup(){
+function setup(picture=async()=>null){
   const store=new Map(),pending=new Map(),sent=[]
   let serial=0,items=[],calls=0
   const Storage={get:(k,o)=>store.get((o?.shared?"shared:":"")+k),set:(k,v,o)=>store.set((o?.shared?"shared:":"")+k,v)}
@@ -18,7 +18,7 @@ function setup(){
   }
   class Interval{constructor(o){Object.assign(this,o)}}
   function processModules(){
-    const modules={scripting:{Notification},'./people':{directory:()=>[]},'./data':{loadFollowed:()=>['A'],matchFollowed:v=>v},
+    const modules={'./picture':{picture},scripting:{Notification},'./people':{directory:()=>[]},'./data':{loadFollowed:()=>['A'],matchFollowed:v=>v},
       './dexClient':{dexKey:()=>true,livePath:()=>'',dex:async()=>{calls++;return typeof items==="function"?items(calls):items}},
       './schedule':{clock:()=>'',day:()=>''}}
     function load(name){
@@ -242,4 +242,57 @@ test('notification extension renders offline text and optional art without loadi
    assert.equal(out[0].includes('mqdefault.jpg'),content===sent[1])
    assert.equal(out[0].includes('→'),content===sent[1])
  }
+})
+const portrait="https://yt3.ggpht.com/test-avatar"
+const png={length:240}
+const face={renderedInCircle:(r,fit)=>r===48&&!fit?{toPNGData:()=>png}:null}
+test('collapsed preview, scheduled start and actual live get PNG bytes, not just an expanded URL',async()=>{
+ let calls=0
+ const {sync,sent,pending}=setup(async url=>{calls++;return url===portrait?face:null})
+ await sync([],true)
+ await sync([{...stream,avatar:portrait}],true)
+ assert.equal(calls,1)
+ const due=[...pending.values()][0].content
+ await sync([{...stream,avatar:portrait,isLive:true}],true)
+ assert.equal(sent.length,2)
+ for(const n of [...sent,due]){
+   assert.equal(n.iconImageData,png)
+   assert.equal(n.userInfo.avatar,portrait)
+   assert.equal(n.customUI,true)
+   assert.equal(n.tapAction.url,stream.url)
+ }
+})
+test('upgrade prior rich text reminder only after a portrait is available',async()=>{
+ let ready=false
+ const {sync,pending}=setup(async url=>ready&&url===portrait?face:null)
+ const v={...stream,avatar:portrait}
+ await sync([v],true)
+ const old=pending.get('1')
+ delete old.content.userInfo.portrait
+ await sync([v],true)
+ assert.equal(pending.get('1'),old)
+ ready=true
+ await sync([v],true)
+ await sync([v],true)
+ assert.deepEqual([...pending.keys()],['2'])
+ assert.equal(pending.get('2').content.iconImageData,png)
+})
+test('channel fallback recovers missing photo and failures keep text',async()=>{
+ const channel="UC"+"z".repeat(22)
+ const {sync,sent}=setup(async url=>{if(url===portrait)throw Error('offline');return url==='https://holodex.net/statics/channelImg/'+channel+'/200.png'?face:null})
+ await sync([],true)
+ await sync([{...stream,channel,avatar:portrait},{...stream,id:'OTHERID1234',avatar:portrait}],true)
+ assert.equal(sent[0].iconImageData,png)
+ assert.equal(sent[1].iconImageData,undefined)
+ assert.equal(sent[1].body,stream.title)
+})
+test('OS rejecting an icon retries once with plain text and keeps the link',async()=>{
+ const {Notification,sync,sent}=setup(async()=>face)
+ const schedule=Notification.schedule
+ Notification.schedule=async r=>r.iconImageData?false:schedule(r)
+ await sync([],true)
+ await sync([{...stream,avatar:portrait,isLive:true}],true)
+ assert.equal(sent.length,1)
+ assert.equal(sent[0].tapAction.url,stream.url)
+ assert.equal(sent[0].userInfo.portrait,false)
 })

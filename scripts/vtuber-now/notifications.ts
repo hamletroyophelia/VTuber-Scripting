@@ -1,7 +1,8 @@
 import {orgKey,getOrg,orgs} from "./org"
+import {picture} from "./picture"
 import { Notification } from "scripting"
 import type { Stream } from "./types"
-import { loadFollowed,matchFollowed } from "./data"
+import { loadFollowed,matchFollowed,memberChannel } from "./data"
 
 const shared={shared:true}
 const alertKey="holo_alerts"
@@ -16,12 +17,52 @@ export function setAlerts(on:boolean) {
 // original time is still a change, whereas a title edit is not.
 const previewVersion=(s:Stream)=>"preview:"+s.id+"@"+(s.start?Math.floor(s.start/60000):"pending")
 const signatureKey="follow_notification_signature"
-function link(s:Stream,org:string,status:string,before?:number){
-  // Snapshot the event. The extension may open after the schedule or group changes.
-  return {customUI:true,threadIdentifier:"hololive-followed",
-    userInfo:{rich:1,videoID:s.id,talent:s.talent,org,status,channel:s.channel||"",
-      avatar:s.avatar||"",start:s.start||0,before:before||0},
-    tapAction:{type:"openURL" as const,url:s.url}}
+// A collapsed iOS banner requires image bytes at scheduling time.
+function bannerLinks(){
+  const icons=new Map<string,Promise<Data|null>>()
+  let deadline=0
+  function icon(url:string){
+    const hit=icons.get(url)
+    if(hit)return hit
+    if(!deadline)deadline=Date.now()+1500
+    const job=new Promise<Data|null>(resolve=>{
+      let done=false
+      const timer=setTimeout(()=>finish(null),Math.max(0,deadline-Date.now()))
+      function finish(image:UIImage|null){
+        if(done)return
+        done=true
+        clearTimeout(timer)
+        try{resolve(image?.renderedInCircle(48,false).toPNGData()||null)}catch{resolve(null)}
+      }
+      void picture(url,finish,()=>!done,true).then(finish,()=>finish(null))
+    })
+    icons.set(url,job)
+    return job
+  }
+  return async(s:Stream,org:string,status:string,before?:number)=>{
+    const member=org===getOrg()?memberChannel?.(s.talent):undefined
+    const id=s.channel||Storage.get<Record<string,string>>(orgKey("follow_channel_ids",org),shared)?.[s.talent]||member?.id||""
+    const fallback=/^UC[\w-]{22}$/.test(id)?"https://holodex.net/statics/channelImg/"+id+"/200.png":""
+    const known=Storage.get<Record<string,string>>(orgKey("holo_images",org))?.[s.talent]
+    const candidates=[s.avatar,member?.id===id?member?.photo:undefined,known,fallback].filter((url):url is string=>!!url&&/^https:\/\/(?:yt3\.(?:ggpht|googleusercontent)\.com|holodex\.net|hololive\.hololivepro\.com|schedule\.hololive\.tv)\//i.test(url))
+    let avatar=candidates[0]||"",data:Data|null=null
+    for(const url of new Set(candidates)){
+      if(deadline&&Date.now()>=deadline&&!icons.has(url))break
+      data=await icon(url).catch(()=>null)
+      if(data){avatar=url;break}
+    }
+    return {customUI:true,threadIdentifier:"hololive-followed",...(data?{iconImageData:data}:{}),
+      userInfo:{rich:1,portrait:!!data,videoID:s.id,talent:s.talent,org,status,channel:id,
+        avatar,start:s.start||0,before:before||0},
+      tapAction:{type:"openURL" as const,url:s.url}}
+  }
+}
+
+async function scheduleBanner(request:Parameters<typeof Notification.schedule>[0],fallback=true){
+  try{if(await Notification.schedule(request))return true}catch{}
+  if(!fallback||!request.iconImageData||!alertsEnabled())return false
+  const {iconImageData,...plain}=request
+  return Notification.schedule({...plain,userInfo:{...plain.userInfo,portrait:false}}).catch(()=>false)
 }
 
 // Serialize refreshes and follow edits so an older rebuild can't restore cancelled alerts.
@@ -37,6 +78,7 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
     const on=alertsEnabled()
     if(!monitor&&Storage.get(alertKey,shared)==null)Storage.set(alertKey,on,shared)
     const signature=Storage.get<string>(signatureKey,shared)??""
+    const link=bannerLinks()
     let failed=false
     const key=orgKey("follow_events_v2")
     // A follow or bell edit can be the last foreground action before suspension.
@@ -67,11 +109,13 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
             prior.endsWith("@pending")?"确定了开播时间":"更改了开播时间"
           const before=prior===base?due:Number(prior?.split("@")[1])*60000
           const status=s.isLive?"直播中":!prior?"直播预告":before?"直播改期":"开播定档"
-          const ok=await Notification.schedule({...link(s,owner,status,before),
+          const banner=await link(s,owner,status,before)
+          if(owner!==getOrg()||!alertsEnabled())return
+          const ok=await scheduleBanner({...banner,
             title:s.talent+" "+title,
             subtitle:s.isLive?"正在直播":s.start?new Date(s.start).toLocaleString()+" 开播":"开播时间待定",
             body:s.title|| (s.isLive?"点击进入直播间":"点击查看直播预告")
-          }).catch(()=>false)
+          })
           if(!ok){failed=true;continue}
         }
         if(prior&&!s.isLive)seen.delete(prior)
@@ -105,14 +149,19 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
       if(owner!==getOrg()||on!==alertsEnabled())return
       const wanted=new Set(candidates.map(entry))
       const kept=new Set<string>(),remove:string[]=[],reserved=new Set<string>()
-      const upgrades=new Map<string,string>()
+      const upgrades=new Map<string,string>(),richOnly=new Set<string>()
       const legacy=new Map(signature.split("\n").map(k=>[k.split("|")[0],k]))
       for(const r of pending||[]){
         const info=r.content.userInfo
         if(!r.trigger||r.content.threadIdentifier!=="hololive-followed"||!info?.videoID)continue
         const k=info.start?info.videoID+"|"+info.start:legacy.get(info.videoID)
-        if(k&&wanted.has(k)&&info.rich!==1&&!upgrades.has(k))upgrades.set(k,r.identifier)
-        else if(k&&wanted.has(k)&&info.rich===1&&!kept.has(k))kept.add(k)
+        if(k&&wanted.has(k)){
+          if(info.rich===1&&info.portrait===true&&!kept.has(k))kept.add(k)
+          else if(!info.portrait&&!upgrades.has(k)){
+            upgrades.set(k,r.identifier)
+            if(info.rich===1)richOnly.add(k)
+          }else remove.push(r.identifier)
+        }
         else if(partial&&on&&!selected.has(info.videoID)){
           if(k)reserved.add(k)
         }
@@ -128,13 +177,16 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
           added.push(entry(s));continue
         }
         if(added.length+kept.size>=24&&partial)continue
+        const banner=await link(s,owners.get(s.id)||owner,"预定开播")
+        if(owner!==getOrg()||!alertsEnabled())return
+        if(prior&&richOnly.has(entry(s))&&!banner.iconImageData){added.push(entry(s));continue}
         const seconds=Math.ceil((s.start!-Date.now())/1000)
         if(seconds<=0)continue
         if(prior&&seconds<60){added.push(entry(s));continue}
-        const ok=await Notification.schedule({...link(s,owners.get(s.id)||owner,"预定开播"),
+        const ok=await scheduleBanner({...banner,
           title:s.talent+" 到预定开播时间了",body:s.title||"点击查看直播间",
           trigger:new TimeIntervalNotificationTrigger({timeInterval:seconds,repeats:false})
-        }).catch(()=>false)
+        },!prior)
         if(ok&&prior)await Notification.removePendings([prior])
         if(ok||prior)added.push(entry(s))
         if(!ok)failed=true
