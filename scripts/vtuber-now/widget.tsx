@@ -1,3 +1,4 @@
+import {picture} from "./picture"
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack,useColorScheme} from "scripting"
 import {getOrg,orgKey,orgLabel} from "./org"
 import {matchFollowed,loadFollowed} from "./data"
@@ -13,7 +14,7 @@ async function refreshTimeline(){
   }catch{/* Keep the last successful snapshot on a failed refresh. */}
   finally{if(timer!==undefined)clearTimeout(timer)}
 }
-function presentTimeline(){
+async function presentTimeline(){
 const stamp=Storage.get<number>(orgKey("holo_updated"),shared)||0
 const time=Date.now()
 const fresh=stamp>0 && stamp<=time && time-stamp<30*60000
@@ -25,7 +26,8 @@ const lineup=matchFollowed(Array.isArray(saved)?saved.filter(s=>s&&typeof s.tale
     (a.isLive?(b.viewers||0)-(a.viewers||0):(a.start||0)-(b.start||0)))
 const liveCount=lineup.filter(s=>s.isLive).length
 const rows=lineup.slice(0,5).map(s=>({
-    title:s.talent,subtitle:s.title||s.day||orgLabel(getOrg()),live:s.isLive,cover:s.thumbnail,art:s.avatar||s.thumbnail,
+    title:s.talent,subtitle:s.title||s.day||orgLabel(getOrg()),live:s.isLive,cover:s.thumbnail,art:s.avatar,
+    alternate:/^UC[\w-]{22}$/.test(s.channel||"")?"https://holodex.net/statics/channelImg/"+s.channel+"/200.png":"",
     badge:s.isLive?"直播中":s.start&&new Date(s.start).toDateString()!==new Date(time).toDateString()?
       (new Date(s.start).getMonth()+1)+"/"+new Date(s.start).getDate()+" "+s.time:s.time||"预告",
     url:Script.createRunURLScheme(Script.name,{widgetStream:s.id,org:getOrg()})
@@ -39,6 +41,30 @@ const count=small?1:medium?2:5
 const visible=rows.slice(0,count)
 const top=visible[0]
 const url=top?.url||Script.createRunURLScheme(Script.name)
+const artwork=new Map<string,{image:UIImage,src:string}>()
+async function prepareArtwork(){
+  if(!visible.length||family.startsWith("accessory"))return
+  let active=true
+  let timer:ReturnType<typeof setTimeout>|undefined
+  const jobs=visible.map(async(row,i)=>{
+    const sources=!small&&i===0&&(!medium||visible.length===1)?[row.cover,row.art,row.alternate]:[row.art,row.alternate,row.cover]
+    for(const src of new Set(sources)){
+      if(!active||!src)continue
+      const save=(image:UIImage)=>{if(active)artwork.set(row.url,{image,src})}
+      try{
+        const result=await picture(src,save,()=>active,true)
+        if(result)save(result)
+      }catch{/* A missing cache or offline host must not suppress the timeline. */}
+      if(artwork.has(row.url))break
+    }
+  })
+  try{
+    await Promise.race([Promise.all(jobs),new Promise<void>(done=>{timer=setTimeout(done,2500)})])
+  }finally{
+    active=false
+    if(timer!==undefined)clearTimeout(timer)
+  }
+}
 function Content(){
   const dark=useColorScheme?.()==="dark"
   const ink=dark?"#79D5FF":accent
@@ -50,11 +76,11 @@ function Content(){
   const fallback=<Image systemName={symbol} widgetAccentable foregroundStyle={ink} font={20}/>
   type Row=typeof rows[number]
   function art(row:Row,size:number,wide=false){
-    const src=wide?row.cover:row.art
+    const hit=artwork.get(row.url)
     const frame={width:wide?Math.round(size*16/9):size,height:size}
     return <ZStack frame={frame} background="secondarySystemFill" clipShape={{type:"rect",cornerRadius:wide?10:size/2,style:"continuous"}} clipped>
-      {src?<Image imageUrl={src} widgetAccentedRenderingMode="fullColor" placeholder={fallback} resizable
-        aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={!wide&&src.endsWith("/hqdefault.jpg")?1.34:1} frame={frame} clipped/>:fallback}
+      {hit?<Image image={hit.image} widgetAccentedRenderingMode="fullColor" resizable
+        aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={!wide&&hit.src.endsWith("/hqdefault.jpg")?1.34:1} frame={frame} clipped/>:fallback}
     </ZStack>
   }
   function detail(row:Row,lines=1){
@@ -109,7 +135,7 @@ function Content(){
   }
   if(family.startsWith("accessory"))return accessory()
   return <VStack spacing={compact?4:6} alignment="leading" frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"leading"}}
-    widgetBackground={clear?undefined:{colors:dark?["#122C42","#191A20"]:[tint,"#FFFFFF"],startPoint:"topLeading",endPoint:"bottomTrailing"}}
+    padding={compact?12:15} widgetBackground={clear?undefined:{colors:dark?["#122C42","#191A20"]:[tint,"#FFFFFF"],startPoint:"topLeading",endPoint:"bottomTrailing"}}
     widgetURL={url}>
     {!top?<VStack spacing={7} frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
       {fallback}<Text font={15} fontWeight="bold">{brand}</Text>
@@ -128,6 +154,7 @@ function Content(){
 const next=Array.isArray(saved)?saved.reduce((due,s)=>s&&!s.isLive&&s.start&&s.start>time?Math.min(due,s.start):due,Infinity):Infinity
 const delay=names.length&&Storage.get("holo_alerts",shared)!==false?
   Math.max(5*60000,Math.min(fresh?15*60000:5*60000,next-time)):15*60000
+await prepareArtwork()
 Widget.present(<Content/>,{policy:"after",date:new Date(time+delay)})
 }
 void refreshTimeline().then(presentTimeline)

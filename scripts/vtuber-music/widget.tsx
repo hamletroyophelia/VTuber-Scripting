@@ -1,3 +1,4 @@
+import {picture} from "./picture"
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack,useColorScheme} from "scripting"
 import {validCut,performanceCut,type SongCut} from "./musicModel"
 
@@ -10,7 +11,7 @@ const history=savedTracks("dex_history_v1")
 const source=history.length?"history":"stars"
 const tracks=history.length?history:savedTracks("dex_stars_v1")
 const rows=tracks.slice(0,5).map(performanceCut).map(t=>({
-  title:t.title,subtitle:t.artist,art:t.art,badge:t.unknownMode?"歌曲":t.mv?"MV":"歌回",
+  title:t.title,subtitle:t.artist,art:t.art,alternate:"https://i.ytimg.com/vi/"+t.video+"/mqdefault.jpg",badge:t.unknownMode?"歌曲":t.mv?"MV":"歌回",
   url:Script.createRunURLScheme(Script.name,{widgetSong:t.video+"@"+t.start,source})
 }))
 const label=history.length?"最近播放":"我的收藏"
@@ -22,6 +23,30 @@ const count=small?1:medium?2:5
 const visible=rows.slice(0,count)
 const top=visible[0]
 const url=top?.url||Script.createRunURLScheme(Script.name)
+const artwork=new Map<string,{image:UIImage,src:string}>()
+async function prepareArtwork(){
+  if(!visible.length||family.startsWith("accessory"))return
+  let active=true
+  let timer:ReturnType<typeof setTimeout>|undefined
+  const jobs=visible.map(async(row,i)=>{
+    const sources=[row.art,row.alternate]
+    for(const src of new Set(sources)){
+      if(!active||!src)continue
+      const save=(image:UIImage)=>{if(active)artwork.set(row.url,{image,src})}
+      try{
+        const result=await picture(src,save,()=>active,true)
+        if(result)save(result)
+      }catch{/* A missing cache or offline host must not suppress the timeline. */}
+      if(artwork.has(row.url))break
+    }
+  })
+  try{
+    await Promise.race([Promise.all(jobs),new Promise<void>(done=>{timer=setTimeout(done,2500)})])
+  }finally{
+    active=false
+    if(timer!==undefined)clearTimeout(timer)
+  }
+}
 function Content(){
   const dark=useColorScheme?.()==="dark"
   const ink=dark?"#FF8197":accent
@@ -32,11 +57,11 @@ function Content(){
   const fallback=<Image systemName={symbol} widgetAccentable foregroundStyle={ink} font={20}/>
   type Row=typeof rows[number]
   function art(row:Row,size:number){
-    const src=row.art
+    const hit=artwork.get(row.url)
     const frame={width:size,height:size}
     return <ZStack frame={frame} background="secondarySystemFill" clipShape={{type:"rect",cornerRadius:size*.2,style:"continuous"}} clipped>
-      {src?<Image imageUrl={src} widgetAccentedRenderingMode="fullColor" placeholder={fallback} resizable
-        aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={src.endsWith("/hqdefault.jpg")?1.34:1} frame={frame} clipped/>:fallback}
+      {hit?<Image image={hit.image} widgetAccentedRenderingMode="fullColor" resizable
+        aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={hit.src.endsWith("/hqdefault.jpg")?1.34:1} frame={frame} clipped/>:fallback}
     </ZStack>
   }
   function detail(row:Row,lines=1){
@@ -82,7 +107,7 @@ function Content(){
   }
   if(family.startsWith("accessory"))return accessory()
   return <VStack spacing={compact?4:6} alignment="leading" frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"leading"}}
-    widgetBackground={clear?undefined:{colors:dark?["#361A27","#191A20"]:[tint,"#FFFFFF"],startPoint:"topLeading",endPoint:"bottomTrailing"}}
+    padding={compact?12:15} widgetBackground={clear?undefined:{colors:dark?["#361A27","#191A20"]:[tint,"#FFFFFF"],startPoint:"topLeading",endPoint:"bottomTrailing"}}
     widgetURL={url}>
     {!top?<VStack spacing={7} frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
       {fallback}<Text font={15} fontWeight="bold">{brand}</Text>
@@ -98,4 +123,4 @@ function Content(){
     </VStack>}
   </VStack>
 }
-Widget.present(<Content/>,{policy:"atEnd"})
+void prepareArtwork().then(()=>Widget.present(<Content/>,{policy:"atEnd"}))
