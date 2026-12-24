@@ -16,8 +16,11 @@ export function setAlerts(on:boolean) {
 // original time is still a change, whereas a title edit is not.
 const previewVersion=(s:Stream)=>"preview:"+s.id+"@"+(s.start?Math.floor(s.start/60000):"pending")
 const signatureKey="follow_notification_signature"
-function link(s:Stream){
-  return {threadIdentifier:"hololive-followed",userInfo:{videoID:s.id,talent:s.talent},
+function link(s:Stream,org:string,status:string,before?:number){
+  // Snapshot the event. The extension may open after the schedule or group changes.
+  return {customUI:true,threadIdentifier:"hololive-followed",
+    userInfo:{rich:1,videoID:s.id,talent:s.talent,org,status,channel:s.channel||"",
+      avatar:s.avatar||"",start:s.start||0,before:before||0},
     tapAction:{type:"openURL" as const,url:s.url}}
 }
 
@@ -62,7 +65,9 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
         if(previous&&on&&alertsEnabled()&&!known&&!(s.isLive&&due&&due<=Date.now())){
           const title=s.isLive?"开播了":!prior?"发布了直播预告":
             prior.endsWith("@pending")?"确定了开播时间":"更改了开播时间"
-          const ok=await Notification.schedule({...link(s),
+          const before=prior===base?due:Number(prior?.split("@")[1])*60000
+          const status=s.isLive?"直播中":!prior?"直播预告":before?"直播改期":"开播定档"
+          const ok=await Notification.schedule({...link(s,owner,status,before),
             title:s.talent+" "+title,
             subtitle:s.isLive?"正在直播":s.start?new Date(s.start).toLocaleString()+" 开播":"开播时间待定",
             body:s.title|| (s.isLive?"点击进入直播间":"点击查看直播预告")
@@ -76,12 +81,13 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
     }
     if(!monitor){
       for(const s of current)if(!s.isLive&&seen.has("live:"+s.id))selected.delete(s.id)
+      const owners=new Map<string,string>()
       for(const org of orgs){
         if(org===owner)continue
         const others=Storage.get<string[]>(orgKey("followed_idols",org),shared)||[]
         const byChannel=Storage.get<Record<string,string>>(orgKey("follow_channel_ids",org),shared)||{}
         if(others.length)for(const s of Storage.get<Stream[]>(orgKey("latest_streams",org),shared)||[]){
-          if((others.includes(s.talent)||others.some(n=>s.channel&&byChannel[n]===s.channel))&&!selected.has(s.id))selected.set(s.id,s)
+          if((others.includes(s.talent)||others.some(n=>s.channel&&byChannel[n]===s.channel))&&!selected.has(s.id)){selected.set(s.id,s);owners.set(s.id,org)}
         }
       }
       // A short widget run may only have the first page. Never infer a
@@ -99,12 +105,14 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
       if(owner!==getOrg()||on!==alertsEnabled())return
       const wanted=new Set(candidates.map(entry))
       const kept=new Set<string>(),remove:string[]=[],reserved=new Set<string>()
+      const upgrades=new Map<string,string>()
       const legacy=new Map(signature.split("\n").map(k=>[k.split("|")[0],k]))
       for(const r of pending||[]){
         const info=r.content.userInfo
         if(!r.trigger||r.content.threadIdentifier!=="hololive-followed"||!info?.videoID)continue
         const k=info.start?info.videoID+"|"+info.start:legacy.get(info.videoID)
-        if(k&&wanted.has(k)&&!kept.has(k))kept.add(k)
+        if(k&&wanted.has(k)&&info.rich!==1&&!upgrades.has(k))upgrades.set(k,r.identifier)
+        else if(k&&wanted.has(k)&&info.rich===1&&!kept.has(k))kept.add(k)
         else if(partial&&on&&!selected.has(info.videoID)){
           if(k)reserved.add(k)
         }
@@ -114,16 +122,22 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
       const added:string[]=[...reserved]
       for(const s of candidates){
         if(owner!==getOrg()||!alertsEnabled())return
-        if(kept.delete(entry(s))){added.push(entry(s));continue}
+        const prior=upgrades.get(entry(s))
+        if(kept.delete(entry(s))){
+          if(prior)await Notification.removePendings([prior])
+          added.push(entry(s));continue
+        }
         if(added.length+kept.size>=24&&partial)continue
         const seconds=Math.ceil((s.start!-Date.now())/1000)
         if(seconds<=0)continue
-        const base=link(s)
-        const ok=await Notification.schedule({...base,userInfo:{...base.userInfo,start:s.start},
+        if(prior&&seconds<60){added.push(entry(s));continue}
+        const ok=await Notification.schedule({...link(s,owners.get(s.id)||owner,"预定开播"),
           title:s.talent+" 到预定开播时间了",body:s.title||"点击查看直播间",
           trigger:new TimeIntervalNotificationTrigger({timeInterval:seconds,repeats:false})
         }).catch(()=>false)
-        if(ok)added.push(entry(s));else failed=true
+        if(ok&&prior)await Notification.removePendings([prior])
+        if(ok||prior)added.push(entry(s))
+        if(!ok)failed=true
       }
       Storage.set(signatureKey,added.join("\n"),shared)
     }

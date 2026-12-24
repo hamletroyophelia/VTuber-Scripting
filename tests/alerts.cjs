@@ -32,7 +32,7 @@ function setup(){
     return load
   }
   const alerts=processModules()('./notifications')
-  return {alerts,sync:alerts.syncFollowNotifications,pending,sent,store,async widget(rows,source){
+  return {Notification,alerts,sync:alerts.syncFollowNotifications,pending,sent,store,async widget(rows,source){
     items=rows
     return await processModules()('./feed').updateWidgetFeed(source)
   },calls:()=>calls}
@@ -197,4 +197,49 @@ test('stale previews cannot announce again after live',async()=>{
   await sync([stream],true)
   assert.equal(sent.length,1)
   assert.equal(pending.size,0)
+})
+test('local rich payloads distinguish announcement, time change, due reminder and actual live',async()=>{
+ const {sync,sent,pending}=setup()
+ await sync([],true)
+ await sync([stream],true)
+ const moved={...stream,start:stream.start+7200000}
+ await sync([moved],true)
+ const due=[...pending.values()][0].content
+ await sync([{...moved,isLive:true}],true)
+ const rows=[...sent,due]
+ assert.deepEqual(rows.map(r=>r.userInfo.status),['直播预告','直播改期','直播中','预定开播'])
+ assert.ok(rows.every(r=>r.customUI===true&&r.tapAction.url===stream.url&&r.userInfo.org==='Hololive'))
+ assert.equal(Math.floor(sent[1].userInfo.before/60000),Math.floor(stream.start/60000))
+ assert.equal(sent[1].userInfo.start,moved.start)
+})
+test('legacy pending reminder survives rejected replacement and migrates once',async()=>{
+ const {sync,Notification,pending}=setup()
+ await sync([stream],true)
+ delete pending.get('1').content.userInfo.rich
+ const schedule=Notification.schedule
+ Notification.schedule=async()=>false
+ await sync([stream],true)
+ assert.ok(pending.has('1'))
+ Notification.schedule=schedule
+ await sync([stream],true)
+ await sync([stream],true)
+ assert.deepEqual([...pending.keys()],['2'])
+ assert.equal(pending.get('2').content.customUI,true)
+})
+test('notification extension renders offline text and optional art without loading the app',async()=>{
+ const code=ts.transpileModule(fs.readFileSync(root+'/notification.tsx','utf8'),{fileName:'notification.tsx',compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText
+ const {sync,sent}=setup()
+ await sync([],true)
+ await sync([stream],true)
+ await sync([{...stream,start:stream.start+600000}],true)
+ for(const content of [sent[1],{title:'Now',body:'offline',userInfo:{videoID:'bad'}}]){
+   const out=[]
+   const env={scripting:{Notification:{current:{request:{content}},present:v=>out.push(JSON.stringify(v))},useColorScheme:()=>false},'./oshi':{memberColor:()=>"#345678",readable:c=>c}}
+   const react={createElement:(t,p,...children)=>typeof t==='function'?t(p):[p,children]}
+   Function('exports','require','React',code)({},k=>env[k],react)
+   assert.equal(out.length,1)
+   assert.ok(out[0].includes(content.body))
+   assert.equal(out[0].includes('mqdefault.jpg'),content===sent[1])
+   assert.equal(out[0].includes('→'),content===sent[1])
+ }
 })
