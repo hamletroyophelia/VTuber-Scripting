@@ -170,3 +170,12 @@ export function relatedPerformances(song:SongCut,results:SongCut[]){
     (!original||!t.original||original===key(t.original))
   )).map(performanceCut)
 }
+
+export function homeSongs(tracks:SongCut[]){
+  const groups:Record<ArtistKind,SongCut[]>={"全部":unique(tracks),"原创曲":[],"翻唱":[],"歌回":[]}
+  for(const t of groups.全部){
+    const kind=artistKind(t,{id:t.channel,name:t.artist,alias:t.performer||"",photo:""})
+    if(kind)groups[kind].push(t)
+  }
+  return groups
+}

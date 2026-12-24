@@ -11,7 +11,7 @@ import {channels,matchSinger,resolveTrack} from "./playback"
 import {DexAccess} from "./access"
 import {dexKey} from "./dexClient"
 import {artistPage,type Cursor,type SongOrder,cache,homeFresh,cachedHot,cachedLatest,cachedSearch,hotSongs,cachedSequence,latest,moreChannels,moreLists,musicHome,readSequence,songSearch,warning} from "./musicData"
-import {relatedPerformances,artistKinds,artistKind,type ArtistKind,originalMV,performanceCut,photo,singerOK,sharpArt,streamBadge,streamType,duration,link,playable,songURL,unique,type Discovery,type MusicGroup,type Sequence,type Singer,type SongCut} from "./musicModel"
+import {homeSongs,relatedPerformances,artistKinds,artistKind,type ArtistKind,originalMV,performanceCut,photo,singerOK,sharpArt,streamBadge,streamType,duration,link,playable,songURL,unique,type Discovery,type MusicGroup,type Sequence,type Singer,type SongCut} from "./musicModel"
 import {type PersonalList,moveTrack,playNext,storeQueue,restoreQueue,checkpoint,lastPosition,advance,addTracks,cycle,previous,remove,select,start,toggleShuffle,upcoming,type Order} from "./order"
 import {MediaStage,isMacHost,mediaTarget} from "./stage"
 
@@ -115,7 +115,7 @@ export function Artwork({url,w,h=w,priority=false}:{url:string,w:number,h?:numbe
   const hd=id&&portrait?.id===id?portrait.photo:sharpArt(url,w)
   const src=failed===hd?url:hd
   return <Picture priority={priority||w>=240} key={src} imageUrl={src} resizable aspectRatio={{value:null,contentMode:"fill"}}
-    scaleEffect={w===h&&w>=240&&src.endsWith("/hqdefault.jpg")?1.35:1}
+    scaleEffect={w===h&&w>=100&&src.endsWith("/hqdefault.jpg")?1.35:1}
     placeholder={(id||w>=240)&&src!==url?<Picture priority={w>=240} imageUrl={url} resizable aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={w===h&&url.endsWith("/hqdefault.jpg")?1.34:1} frame={{width:w,height:h}} clipped/>:undefined}
     frame={{width:w,height:h}} clipped onError={()=>{if(src!==url)mark(src)}}/>
 }
@@ -258,15 +258,14 @@ const glassBar=typeof Device!=="undefined"&&parseInt(Device.systemVersion,10)>=2
 function DiscoveryRail({a,items,group}:{a:Actions,items:Sequence[],group:Group}){
   const hero=group==="live"
   const w=Math.round(hero?Math.min(520,a.w*.845):Math.min(210,a.w*.41))
-  const h=hero?Math.round(w*2/3):w
+  const h=hero?Math.round(w*9/16):w
   return <VStack alignment="leading" spacing={6}>
-    {!hero&&<HStack padding={{horizontal:18}}><Line title={groups[group]} more={()=>a.push({kind:"all",section:group})}/></HStack>}
+    <HStack padding={{horizontal:18}}><Line title={groups[group]} more={()=>a.push(group==="live"?{kind:"lookup"}:{kind:"all",section:group})}/></HStack>
     <ScrollView axes="horizontal" scrollIndicator="hidden">
       <LazyHStack spacing={10} padding={{horizontal:18}} alignment="top">
-        {items.slice(0,16).map(s=><VStack key={s.id} spacing={0} alignment="leading" frame={{width:w}}>
+        {items.map(s=><VStack key={s.id} spacing={0} alignment="leading" frame={{width:w}}>
           {hero&&<Button buttonStyle="plain" action={()=>a.push({kind:"detail",list:s})} accessibilityLabel={"打开歌单 "+s.name+" "+s.caption}>
             <VStack alignment="leading" spacing={2} frame={{width:w,alignment:"leading"}} contentShape="rect">
-              <Text font={11} fontWeight="semibold" foregroundStyle="secondaryLabel" lineLimit={1}>{streamType(s)+" 更新"}</Text>
               <Text font={17} fontWeight="semibold" lineLimit={1}>{s.name}</Text>
             </VStack>
           </Button>}
@@ -278,9 +277,13 @@ function DiscoveryRail({a,items,group}:{a:Actions,items:Sequence[],group:Group})
               {!!s.art&&<Artwork url={s.art} w={w} h={h}/>}
               {hero&&<Text font={12} fontWeight="medium" lineLimit={1} foregroundStyle="white" padding={{horizontal:12,bottom:10}}
                 frame={{width:w,height:62,alignment:"bottomLeading"}} background={{colors:["rgba(0,0,0,0)","rgba(0,0,0,0.72)"],startPoint:"top",endPoint:"bottom"}}>
-                {[s.date||s.tracks[0]?.date,streamBadge(s).slice(streamType(s).length).trim()].filter(Boolean).join("  ·  ")}
+                {[s.date||s.tracks[0]?.date,streamBadge(s)].filter(Boolean).join("  ·  ")}
               </Text>}
             </ZStack>
+            {hero&&s.tracks.length>1&&<HStack spacing={6} foregroundStyle="secondaryLabel" frame={{width:w,height:24,alignment:"leading"}}>
+              <Image systemName="music.note.list" font={13}/>
+              <Text font={13} lineLimit={1}>{s.tracks.slice(0,4).map(t=>t.title).join("  ·  ")}</Text>
+            </HStack>}
             {!hero&&<VStack alignment="leading" spacing={1} frame={{width:w,alignment:"leading"}}>
               <Text font={13} fontWeight="medium" lineLimit={1}>{s.name}</Text>
               <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1}>{s.caption}</Text>
@@ -416,16 +419,53 @@ function ArtistLibrary({a,singer}:{a:Actions,singer:Singer}){
   },[singer.id])
   return <ArtistTracks a={a} singer={singer} hot={songs}/>
 }
+function TrendingRail({a,tracks}:{a:Actions,tracks:SongCut[]}){
+  const [choice,select]=useState<ArtistKind>("全部")
+  const buckets=useMemo(()=>homeSongs(tracks),[tracks])
+  const kind=buckets[choice].length?choice:"全部"
+  const songs=buckets[kind]
+  const title=kind==="全部"?"人气歌曲":"热门"+kind
+  const list=playable(title,songs)
+  const side=Math.round(Math.min(168,a.w*.36))
+  return <VStack alignment="leading" spacing={6}>
+    <HStack padding={{horizontal:18}} spacing={8}>
+      <Line title="人气歌曲" more={()=>a.push({kind:"detail",list})}/>
+      <Button buttonStyle="plain" accessibilityLabel={"加入队列 "+songs.length+" 首"} action={()=>a.add(list)}>
+        <HStack spacing={5} foregroundStyle={a.accent} frame={{height:40}} contentShape="rect">
+          <Image systemName="text.badge.plus" font={15}/><Text font={14} fontWeight="semibold">{songs.length+" 首"}</Text>
+        </HStack>
+      </Button>
+    </HStack>
+    {artistKinds.some(k=>k!=="全部"&&buckets[k].length>0&&buckets[k].length<buckets.全部.length)&&
+      <HStack spacing={6} padding={{horizontal:18}}>
+        {(["全部","原创曲","翻唱","歌回"] as const).filter(k=>buckets[k].length).map(k=>
+          <Button key={k} buttonStyle="plain" action={()=>select(k)}>
+            <Text font={14} fontWeight="semibold" foregroundStyle={k===kind?"white":"label"} frame={{width:k==="原创曲"?68:55,height:32}} background={k===kind?a.accent:iconStyle} clipShape="capsule" contentShape="rect">{k}</Text>
+          </Button>)}
+      </HStack>}
+    <ScrollView key={kind} axes="horizontal" scrollIndicator="hidden">
+      <LazyHStack spacing={12} padding={{horizontal:18,top:4}} alignment="top">
+        {songs.map((t,i)=><VStack key={idOf(t)} alignment="leading" spacing={0} frame={{width:side}}>
+          <ZoomButton start={a.zoom} layer="song" label={"播放 "+t.title} tap={()=>a.play(list,i)}>
+            <ZStack alignment="bottomTrailing">
+              <Cover url={t.art} w={side}/>
+              <Image systemName="play.fill" font={13} foregroundStyle="white" frame={{width:32,height:32}} background="rgba(0,0,0,0.52)" clipShape="circle" offset={{x:-8,y:-8}}/>
+            </ZStack>
+          </ZoomButton>
+          <Button buttonStyle="plain" accessibilityLabel={"歌曲详情 "+t.title} action={()=>a.push({kind:"song",track:t})}>
+            <Text font={15} fontWeight="semibold" lineLimit={1} frame={{width:side,height:28,alignment:"bottomLeading"}} contentShape="rect">{t.title}</Text>
+          </Button>
+          <ArtistLink a={a} t={t}/>
+        </VStack>)}
+      </LazyHStack>
+    </ScrollView>
+  </VStack>
+}
 function Shelves({a,data,singer}:{a:Actions,data:Discovery,singer?:Singer}){
   return <VStack alignment="leading" spacing={singer?20:26}>
-    {(["live","mix","radio","community"] as Group[]).filter(g=>data[g].length).map(g=><Gallery key={g} a={a} group={g} items={data[g]} singer={singer}/>)}
-    {!singer&&!!data.hot.length&&<VStack padding={{horizontal:18}} alignment="leading" spacing={3}>
-      <HStack>
-        <Line title="人气歌曲" more={()=>a.push({kind:"detail",list:playable("人气歌曲",data.hot)})}/>
-        <Tool symbol="text.badge.plus" label="全部加入队列" tap={()=>a.add(playable("人气歌曲",data.hot))}/>
-      </HStack>
-      {data.hot.slice(0,4).map((t,i)=><Row key={t.id} a={a} t={t} compact tap={()=>a.play(playable("人气歌曲",data.hot),i)}/>)}
-    </VStack>}
+    {!!data.live.length&&<Gallery a={a} group="live" items={data.live} singer={singer}/>}
+    {!singer&&!!data.hot.length&&<TrendingRail key={getOrg()} a={a} tracks={data.hot}/>}
+    {(["mix","radio","community"] as Group[]).filter(g=>data[g].length).map(g=><Gallery key={g} a={a} group={g} items={data[g]} singer={singer}/>)}
     {!!data.artists.length&&<ChannelRail a={a} items={data.artists}/>}
   </VStack>
 }
