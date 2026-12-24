@@ -46,7 +46,9 @@
 
 ## 小组件
 
-小、中、大组件最多显示 1、2、5 首最近播放。没有播放记录时显示收藏。点击歌曲打开播放器，更新时机取决于系统刷新。
+小、中、大组件最多显示 1、2、5 首最近播放。没有播放记录时显示收藏。点击歌曲打开播放器，更新时机取决于系统刷新。锁屏支持行内、圆形和矩形三种布局。
+
+使用 Scripting 原生组件实现，分尺寸排版与条目跳转参考 [Apple Widgets](https://developer.apple.com/design/human-interface-guidelines/widgets)、[Claude for iOS](https://support.claude.com/en/articles/18999074-make-your-own-home-screen-widgets-with-claude-for-ios)、[claude-widget-ios](https://github.com/stanleyswiss/claude-widget-ios)、[WidgetExamples](https://github.com/pawello2222/WidgetExamples/tree/main/Widgets/DeepLinkWidget)。
 
 ## 项目与组件
 

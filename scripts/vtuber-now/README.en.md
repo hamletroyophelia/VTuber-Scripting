@@ -31,7 +31,9 @@ See live and upcoming streams from creators you follow in the selected organizat
 The optional menu-bar status entry surfaces live activity. Click it for a compact feed and stream details. The main app remains usable independently.
 
 ### Widget
-Small, medium and large widgets show up to 1, 2 and 5 local live streams, prioritizing followed members. Streams are no longer shown as live when the data is over 30 minutes old. Tap an item for details. Refresh timing depends on the system.
+Small, medium and large widgets show up to 1, 2 and 5 live or upcoming streams, prioritizing followed members. Streams are no longer shown as live when the data is over 30 minutes old. Tap an item for details. Refresh timing depends on the system. Separate inline, circular and rectangular layouts are available on the Lock Screen.
+
+Layout and deep link references for these native Scripting widgets include [Apple Widgets](https://developer.apple.com/design/human-interface-guidelines/widgets), [Claude for iOS](https://support.claude.com/en/articles/18999074-make-your-own-home-screen-widgets-with-claude-for-ios), [claude-widget-ios](https://github.com/stanleyswiss/claude-widget-ios), [WidgetExamples](https://github.com/pawello2222/WidgetExamples/tree/main/Widgets/DeepLinkWidget).
 
 ## Playback
 

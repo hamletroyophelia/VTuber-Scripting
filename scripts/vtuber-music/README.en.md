@@ -46,7 +46,9 @@ The queue is temporary. Personal playlists stay in Library.
 
 ## Widget
 
-Small, medium and large widgets show up to 1, 2 and 5 recently played tracks, falling back to favorites when there is no play history. Tap a track to open the player. Refresh timing depends on the system.
+Small, medium and large widgets show up to 1, 2 and 5 recently played tracks, falling back to favorites when there is no play history. Tap a track to open the player. Refresh timing depends on the system. Separate inline, circular and rectangular layouts are available on the Lock Screen.
+
+Layout and deep link references for these native Scripting widgets include [Apple Widgets](https://developer.apple.com/design/human-interface-guidelines/widgets), [Claude for iOS](https://support.claude.com/en/articles/18999074-make-your-own-home-screen-widgets-with-claude-for-ios), [claude-widget-ios](https://github.com/stanleyswiss/claude-widget-ios), [WidgetExamples](https://github.com/pawello2222/WidgetExamples/tree/main/Widgets/DeepLinkWidget).
 
 ## Projects and components
 
