@@ -61,10 +61,13 @@ async function download(force:boolean,budget?:{end:number,partial:boolean}):Prom
     if(org!==getOrg())throw Error("团体已切换")
     if(!widget)void refreshChannels().catch(()=>{})
     const parsed=videos.filter(v=>["live","upcoming"].includes(v.status)&&/^[\w-]{11}$/.test(v.id)).map(v=>{
-      const start=Date.parse(v.start_actual||v.start_scheduled||v.available_at||"")||Date.now()
+      const planned=Date.parse(v.start_scheduled||"")
+      const available=Date.parse(v.available_at||"")
+      const start=v.status==="live"?(Date.parse(v.start_actual||"")||planned||available||Date.now()):
+        planned||(available>Date.now()?available:undefined)
       const c=channels.find(t=>t.id===v.channel?.id)
       const talent=c?preferred(c,candidates):v.channel?.name||org
-      return {id:v.id,title:v.title,talent,start,viewers:v.live_viewers,topic:v.topic_id,aliases:[v.channel?.english_name,v.channel?.name].join(" "),day:day(start),time:clock(start),
+      return {id:v.id,title:v.title,talent,start,viewers:v.live_viewers,topic:v.topic_id,aliases:[v.channel?.english_name,v.channel?.name].join(" "),day:start?day(start):"",time:start?clock(start):"时间待定",
         isLive:v.status==="live",avatar:v.channel?.photo||"",channel:v.channel?.id,
         thumbnail:"https://i.ytimg.com/vi/"+v.id+"/mqdefault.jpg",url:"https://www.youtube.com/watch?v="+v.id}
     })

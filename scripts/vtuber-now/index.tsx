@@ -81,11 +81,11 @@ function ReminderStatus(){
   const last=check?(check.source==="widget"?"小组件":"快捷指令")+" · "+new Date(check.at).toLocaleString()+
     (check.partial?" · 部分日程":check.cached?" · 已核对缓存":""):"尚未后台检查"
   return <VStack padding={14} spacing={8} alignment="leading" background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:16}}>
-    <HStack><Text fontWeight="semibold">开播提醒</Text><Spacer/>
+    <HStack><Text fontWeight="semibold">预告与开播提醒</Text><Spacer/>
       <Text foregroundStyle="secondaryLabel">{!alertsEnabled()?"已关闭":count==null?"核对中":count<0?"无法读取":"系统待发 "+count+" 场"}</Text>
     </HStack>
     <Text font="footnote" foregroundStyle="secondaryLabel">{last}</Text>
-    <Text font="footnote" foregroundStyle="secondaryLabel">临时开播需添加桌面小组件，或用快捷指令自动化运行 VTuber Now。</Text>
+    <Text font="footnote" foregroundStyle="secondaryLabel">新预告、改期和临时开播需添加桌面小组件，或用快捷指令自动化运行 VTuber Now。</Text>
   </VStack>
 }
 function DataSourceSettings({changed}:{changed?:()=>void}){

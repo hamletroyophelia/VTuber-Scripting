@@ -12,6 +12,9 @@ export function setAlerts(on:boolean) {
   Storage.set(alertKey,on,shared)
   Storage.set(alertKey,on)
 }
+// Retain just the last announced minute per video. A move back to the
+// original time is still a change, whereas a title edit is not.
+const previewVersion=(s:Stream)=>"preview:"+s.id+"@"+(s.start?Math.floor(s.start/60000):"pending")
 const signatureKey="follow_notification_signature"
 function link(s:Stream){
   return {threadIdentifier:"hololive-followed",userInfo:{videoID:s.id,talent:s.talent},
@@ -36,33 +39,43 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
     // A follow or bell edit can be the last foreground action before suspension.
     // Seed the baseline now, so the next widget pass recognizes a new live.
     if(!detect&&!monitor&&on&&Storage.get(key,shared)==null&&Storage.get(key)==null){
-      Storage.set(key,current.map(s=>(s.isLive?"live:":"preview:")+s.id),shared)
+      Storage.set(key,current.map(s=>s.isLive?"live:"+s.id:previewVersion(s)),shared)
     }
+    const previous=Storage.get<string[]>(key,shared)??Storage.get<string[]>(key)
+    const seen=new Set(previous||[])
     if(detect){
-      const previous=Storage.get<string[]>(key,shared)??Storage.get<string[]>(key)
-      const seen=new Set(previous||[])
       const scheduled=new Map(signature.split("\n").map(line=>{
         const [id,time]=line.split("|")
         return [id,Number(time)] as const
       }))
+      const versions=new Map<string,string>()
+      for(const event of seen)if(event.startsWith("preview:"))versions.set(event.split("@")[0],event)
       for(const s of current){
-        const event=(s.isLive?"live:":"preview:")+s.id
-        if(seen.has(event)||(!s.isLive&&(!s.start||s.start<=Date.now()||seen.has("live:"+s.id))))continue
+        const base="preview:"+s.id
+        const event=s.isLive?"live:"+s.id:previewVersion(s)
+        const prior=versions.get(base)
         const due=scheduled.get(s.id)
-        // First snapshot is silent. A due reminder already covered this stream, even after a long absence.
-        if(previous&&on&&alertsEnabled()&&!(s.isLive&&due&&due<=Date.now())){
+        if(seen.has(event)||(!s.isLive&&(seen.has("live:"+s.id)||(s.start&&s.start<=Date.now()))))continue
+        // Migrate legacy ID-only history silently, except for a known time change.
+        const known=prior===base&&(!due||!s.start||Math.floor(due/60000)===Math.floor(s.start/60000))
+        if(!s.isLive&&prior&&!s.start)continue
+        if(previous&&on&&alertsEnabled()&&!known&&!(s.isLive&&due&&due<=Date.now())){
+          const title=s.isLive?"开播了":!prior?"发布了直播预告":
+            prior.endsWith("@pending")?"确定了开播时间":"更改了开播时间"
           const ok=await Notification.schedule({...link(s),
-            title:s.talent+(s.isLive?" 开播了":" 发布了直播预告"),
-            subtitle:s.isLive?"正在直播":`${s.day} ${s.time} 开播`,
+            title:s.talent+" "+title,
+            subtitle:s.isLive?"正在直播":s.start?new Date(s.start).toLocaleString()+" 开播":"开播时间待定",
             body:s.title|| (s.isLive?"点击进入直播间":"点击查看直播预告")
           }).catch(()=>false)
           if(!ok){failed=true;continue}
         }
+        if(prior&&!s.isLive)seen.delete(prior)
         seen.add(event)
       }
       Storage.set(key,[...seen].slice(-750),shared)
     }
     if(!monitor){
+      for(const s of current)if(!s.isLive&&seen.has("live:"+s.id))selected.delete(s.id)
       for(const org of orgs){
         if(org===owner)continue
         const others=Storage.get<string[]>(orgKey("followed_idols",org),shared)||[]
@@ -74,7 +87,7 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
       // A short widget run may only have the first page. Never infer a
       // cancellation from a missing page, or from a failed cache write.
       if(partial)for(const s of matchFollowed(Storage.get<Stream[]>(orgKey("latest_streams"),shared)||[],[...names])){
-        if(names.has(s.talent)&&!selected.has(s.id))selected.set(s.id,s)
+        if(names.has(s.talent)&&!seen.has("live:"+s.id)&&!selected.has(s.id))selected.set(s.id,s)
       }
       const candidates=on?[...selected.values()].filter(s=>!s.isLive&&s.start&&s.start>Date.now()+1000)
         .sort((a,b)=>a.start!-b.start!).slice(0,24):[]

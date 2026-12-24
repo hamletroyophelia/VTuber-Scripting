@@ -153,7 +153,7 @@ test('headless shortcut exits only after checking and never opens navigation',as
       Function('exports','require','Storage',code)({},k=>deps[k],{get:()=>false})
     })
   }
-  assert.deepEqual(events,['intent','已检查开播提醒','开播提醒已关闭'])
+  assert.deepEqual(events,['intent','已检查预告与开播提醒','预告与开播提醒已关闭'])
 })
 test('first follow edit establishes a baseline before the app can suspend',async()=>{
   const {sync,widget,sent}=setup()
@@ -161,4 +161,40 @@ test('first follow edit establishes a baseline before the app can suspend',async
   await widget([{id:"NEWVIDEO123",status:"live",title:"unannounced",channel:{name:"A"}}])
   assert.equal(sent.length,1)
   assert.equal(sent[0].userInfo.videoID,"NEWVIDEO123")
+})
+test('unscheduled announcement, confirmation and moves including a move back notify once each',async()=>{
+  const {sync,widget,sent,pending}=setup()
+  const v={id:stream.id,status:'upcoming',title:'announcement',channel:{name:'A'},available_at:new Date(Date.now()-300000).toISOString()}
+  await sync([],true)
+  await widget([v],'intent')
+  await widget([v],'intent')
+  assert.equal(sent.length,1)
+  assert.match(sent[0].subtitle,/待定/)
+  assert.equal(pending.size,0)
+  for(const delta of [0,3600000,0]){
+    const start=stream.start+delta
+    const update={...v,start_scheduled:new Date(start).toISOString()}
+    await widget([update],'intent')
+    await widget([{...update,title:"title edit"}],'intent')
+    assert.equal(pending.size,1)
+    assert.equal([...pending.values()][0].content.userInfo.start,start)
+  }
+  assert.deepEqual(sent.map(s=>s.title),["A 发布了直播预告","A 确定了开播时间","A 更改了开播时间","A 更改了开播时间"])
+})
+test('legacy preview history migrates silently and tracks later changes',async()=>{
+  const {sync,store,sent}=setup()
+  store.set('shared:follow_events_v2',['preview:'+stream.id])
+  await sync([stream],true)
+  assert.equal(sent.length,0)
+  await sync([{...stream,start:stream.start+600000}],true)
+  assert.equal(sent.length,1)
+  assert.match(sent[0].title,/更改/)
+})
+test('stale previews cannot announce again after live',async()=>{
+  const {sync,sent,pending}=setup()
+  await sync([],true)
+  await sync([{...stream,isLive:true}],true)
+  await sync([stream],true)
+  assert.equal(sent.length,1)
+  assert.equal(pending.size,0)
 })
