@@ -19,7 +19,7 @@ function setup(){
   class Interval{constructor(o){Object.assign(this,o)}}
   function processModules(){
     const modules={scripting:{Notification},'./people':{directory:()=>[]},'./data':{loadFollowed:()=>['A'],matchFollowed:v=>v},
-      './dexClient':{dexKey:()=>true,livePath:()=>'',dex:async()=>{calls++;return items}},
+      './dexClient':{dexKey:()=>true,livePath:()=>'',dex:async()=>{calls++;return typeof items==="function"?items(calls):items}},
       './schedule':{clock:()=>'',day:()=>''}}
     function load(name){
       if(modules[name])return modules[name]
@@ -32,9 +32,9 @@ function setup(){
     return load
   }
   const alerts=processModules()('./notifications')
-  return {alerts,sync:alerts.syncFollowNotifications,pending,sent,store,async widget(rows){
+  return {alerts,sync:alerts.syncFollowNotifications,pending,sent,store,async widget(rows,source){
     items=rows
-    await processModules()('./feed').updateWidgetFeed()
+    return await processModules()('./feed').updateWidgetFeed(source)
   },calls:()=>calls}
 }
 test('notification missing from iOS is repaired despite unchanged signature',async()=>{
@@ -100,4 +100,65 @@ test('widget network failure preserves pending alerts and last successful data',
   assert.equal(pending.size,1)
   assert.deepEqual(store.get('shared:Nijisanji::latest_streams'),[stream])
   assert.equal(store.has('shared:Nijisanji::holo_updated'),false)
+})
+test('cached widget pass repairs a missed system schedule without fetching',async()=>{
+  const {widget,store,calls,pending,alerts}=setup()
+  store.set('shared:latest_streams',[stream])
+  store.set('shared:holo_updated',Date.now()-500)
+  await widget(null)
+  assert.equal(calls(),0)
+  assert.equal(pending.size,1)
+  assert.equal(await alerts.pendingReminderCount(),1)
+  assert.equal(store.get('shared:alert_check').cached,true)
+})
+test('Run Script bypasses widget cooldown and shares deduplication',async()=>{
+  const {widget,sync,store,calls,sent}=setup()
+  await sync([],true)
+  store.set('shared:latest_streams',[stream])
+  store.set('shared:holo_updated',Date.now()-500)
+  const data=[{id:stream.id,status:'live',title:'new',channel:{name:'A'}}]
+  await widget(data,'intent')
+  await widget(data)
+  assert.equal(calls(),1)
+  assert.equal(sent.length,1)
+  assert.equal(store.get('shared:alert_check').source,'widget')
+})
+test('partial widget result reports new live without removing later reminders or replacing full cache',async()=>{
+  const {widget,sync,store,sent,pending}=setup()
+  await sync([stream],true)
+  store.set('shared:latest_streams',[stream])
+  const rows=Array.from({length:50},(_,i)=>({id:String(i).padStart(11,'0'),status:'live',title:'new',channel:{name:i?'B':'A'}}))
+  assert.equal(await widget(n=>{if(n>1)throw Error('timeout');return rows}),false)
+  assert.equal(sent.length,1)
+  assert.equal(pending.size,1)
+  assert.equal(store.get('shared:alert_check').partial,true)
+  assert.deepEqual(store.get('shared:latest_streams'),[stream])
+  assert.equal(store.has('shared:holo_updated'),false)
+})
+test('disabled alerts cancel outstanding reminders during widget refresh',async()=>{
+  const {widget,sync,pending,alerts,store}=setup()
+  await sync([stream],true)
+  store.set('shared:latest_streams',[stream])
+  store.set('shared:holo_updated',Date.now()-100)
+  alerts.setAlerts(false)
+  await widget(null)
+  assert.equal(pending.size,0)
+})
+test('headless shortcut exits only after checking and never opens navigation',async()=>{
+  const code=ts.transpileModule(fs.readFileSync(root+'/intent.tsx','utf8'),{fileName:'intent.tsx',compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
+  const events=[]
+  for(const on of [true,false]){
+    await new Promise((done,reject)=>{
+      const deps={scripting:{Script:{exit:s=>{events.push(s);done()}},Intent:{text:s=>s}},'./feed':{updateWidgetFeed:async s=>{await Promise.resolve();events.push(s);return true}},'./data':{loadFollowed:()=>['A']},'./notifications':{alertsEnabled:()=>on}}
+      Function('exports','require','Storage',code)({},k=>deps[k],{get:()=>false})
+    })
+  }
+  assert.deepEqual(events,['intent','已检查开播提醒','开播提醒已关闭'])
+})
+test('first follow edit establishes a baseline before the app can suspend',async()=>{
+  const {sync,widget,sent}=setup()
+  await sync([stream])
+  await widget([{id:"NEWVIDEO123",status:"live",title:"unannounced",channel:{name:"A"}}])
+  assert.equal(sent.length,1)
+  assert.equal(sent[0].userInfo.videoID,"NEWVIDEO123")
 })

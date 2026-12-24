@@ -3,7 +3,7 @@ import {directory,preferred,refreshChannels} from "./people"
 import {dexKey,dex,livePath} from "./dexClient"
 import { fetch, Widget, useState, useEffect, useRef } from "scripting"
 import { parseSchedule, clock, day } from "./schedule"
-import { syncFollowNotifications } from "./notifications"
+import { alertsEnabled, syncFollowNotifications } from "./notifications"
 import { matchFollowed, memberChannel, profileFor, loadFollowed } from "./data"
 import type { Stream } from "./types"
 
@@ -36,15 +36,27 @@ export async function collectLivePages(read:(offset:number)=>Promise<Video[]>){
   return [...unique.values()]
 }
 let retryDexAt=0
-async function download(force:boolean,widget=false):Promise<Stream[]> {
+async function download(force:boolean,budget?:{end:number,partial:boolean}):Promise<Stream[]> {
+  const widget=!!budget
   const org=getOrg(),key=holodexKey()
   if(key&&(!isHolo()||force||Date.now()>=retryDexAt)) try {
     const channels=directory()
     const candidates=[...loadFollowed(),...Object.keys(Storage.get<Record<string,string>>(orgKey("holo_images"))||{})]
     const path=livePath()
-    const videos=await collectLivePages(offset=>{
+    const videos=await collectLivePages(async offset=>{
       if(org!==getOrg())throw Error('团体已切换')
-      return dex<Video[]>(offset?path+'&offset='+offset:path,{timeout:widget?4:offset?5:8})
+      const left=budget?Math.floor((budget.end-Date.now())/1000):0
+      try{
+        if(budget&&left<1)throw Error("日程读取超时")
+        const rows=await dex<Video[]>(offset?path+'&offset='+offset:path,{timeout:budget?Math.min(left,4):offset?5:8})
+        if(!Array.isArray(rows))throw Error("直播分页格式异常")
+        if(budget&&offset===200&&rows.length===50)budget.partial=true
+        return rows
+      }catch(e){
+        if(!budget||!offset)throw e
+        budget.partial=true
+        return []
+      }
     })
     if(org!==getOrg())throw Error("团体已切换")
     if(!widget)void refreshChannels().catch(()=>{})
@@ -62,7 +74,7 @@ async function download(force:boolean,widget=false):Promise<Stream[]> {
     return parsed
   } catch(e) {if(org!==getOrg()||!isHolo())throw e;retryDexAt=Date.now()+300000;console.warn("Holodex 不可用，切换到官方日程")}
   if(!isHolo())throw Error("请在设置中连接 Holodex")
-  const res=await fetch(schedule,{timeout:widget?5:15})
+  const res=await fetch(schedule,{timeout:budget?Math.max(1,Math.min(5,Math.floor((budget.end-Date.now())/1000))):15})
   if(!res.ok) throw Error("日程请求失败 "+res.status)
   const catalog=new Map<string,string>()
   const samples=new Map<string,string>()
@@ -229,19 +241,34 @@ async function refresh(force:boolean) {
 }
 // A WidgetKit timeline run has no mounted view or foreground polling loop.
 // Do not invalidate the timeline from inside its own refresh.
-export async function updateWidgetFeed(){
+export async function updateWidgetFeed(source:"widget"|"intent"="widget"){
   const owner=getOrg(),stamp=lastUpdate()
-  if(Date.now()-stamp<5*60000)return
-  const fresh=await download(false,true)
-  if(owner!==readOrg()||lastUpdate()!==stamp)return
-  const old=new Map(cachedStreams().map(s=>[s.id,s]))
+  const current=()=>owner===readOrg()&&owner===getOrg()&&lastUpdate()===stamp
+  const saved=cachedStreams()
+  const budget={end:Date.now()+7000,partial:false}
+  const cached=source==="widget"&&Date.now()-stamp<5*60000&&saved.length>0
+  let fresh:Stream[]
+  try{
+    fresh=cached?saved:await download(false,budget)
+  }catch(e){
+    if(current()&&!Device.isMac&&saved.length&&alertsEnabled())
+      await syncFollowNotifications(saved,false,false,true)
+    throw e
+  }
+  if(!current())return false
+  const old=new Map(saved.map(s=>[s.id,s]))
   for(const s of fresh){
     s.title ||= old.get(s.id)?.title||""
     s.channel ||= old.get(s.id)?.channel
   }
-  if(Storage.set(orgKey("latest_streams"),fresh,shared)!==false)
+  // Check even on a cache hit: the app may have written the snapshot and
+  // suspended before it could register its reminders. Never mark partial data fresh.
+  if(!Device.isMac)await syncFollowNotifications(fresh,true,false,budget.partial)
+  if(!current())return false
+  if(!cached&&!budget.partial&&Storage.set(orgKey("latest_streams"),fresh,shared)!==false)
     Storage.set(orgKey("holo_updated"),Date.now(),shared)
-  if(!Device.isMac&&Storage.get("holo_alerts",shared)!=null)await syncFollowNotifications(fresh,true)
+  Storage.set(orgKey("alert_check"),{at:Date.now(),source,partial:budget.partial,cached},shared)
+  return !budget.partial
 }
 export function useFeed(monitor=false) {
   const [items,setItems]=useState(()=>cachedStreams())

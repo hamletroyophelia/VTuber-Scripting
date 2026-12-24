@@ -78,6 +78,9 @@ function Content(){
     </Link>)}
   </VStack>
 }
-Widget.present(<Content/>,{policy:"after",date:new Date(time+15*60000)})
+const next=Array.isArray(saved)?saved.reduce((due,s)=>s&&!s.isLive&&s.start&&s.start>time?Math.min(due,s.start):due,Infinity):Infinity
+const delay=names.length&&Storage.get("holo_alerts",shared)!==false?
+  Math.max(5*60000,Math.min(fresh?15*60000:5*60000,next-time)):15*60000
+Widget.present(<Content/>,{policy:"after",date:new Date(time+delay)})
 }
 void refreshTimeline().then(presentTimeline)

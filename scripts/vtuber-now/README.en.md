@@ -8,7 +8,9 @@ VTuber Now brings together live streams, schedules, archives, uploaded videos an
 
 1. Choose an organization on Home and tap the heart on a stream card.
 2. Switch between live and upcoming streams in Following. Home also lists followed streams first.
-3. Enable the bell and allow Scripting notifications. The initial refresh does not announce existing schedules. iOS schedules the next 24 reminders for followed streams, even when the script is closed. Add the VTuber Now Home Screen widget to check for new announcements and unscheduled streams in the selected group. iOS controls refresh timing, so alerts can be delayed and short streams may be missed.
+3. Enable the bell and allow Scripting notifications. Up to 24 known upcoming streams are scheduled locally. Reminders can fire while the script is closed and reflect the scheduled time, which may differ from the actual start.
+4. Add the VTuber Now widget to your Home Screen. On refresh it checks followed members of the selected organization for new announcements and unscheduled streams. iOS controls refresh timing, so alerts can be late or miss short streams.
+5. Optionally create a time-based automation in Shortcuts. Select Scripting’s **Run Script** action, choose VTuber Now and select **Run Immediately**. Each trigger checks once without opening the interface. The Home gear shows the last background check and pending reminder count.
 
 ## Pages
 

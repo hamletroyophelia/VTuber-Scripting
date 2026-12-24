@@ -47,7 +47,7 @@ import { CategoryBar, LiveRail, Dock, VideoCard, VideoCover, usePalette } from "
 import {Library,FollowUpdates} from "./library"
 import {shelves,isShelf} from "./media"
 import {clock} from "./schedule"
-import { alertsEnabled,setAlerts,syncFollowNotifications } from "./notifications"
+import { pendingReminderCount,alertsEnabled,setAlerts,syncFollowNotifications } from "./notifications"
 const PINK = "#FF6A9B"
 installMemberPages()
 function FollowShelf({names,changed}:{names:string[],changed:()=>void}){
@@ -70,9 +70,28 @@ function FollowShelf({names,changed}:{names:string[],changed:()=>void}){
   </VStack>
 }
 
+function ReminderStatus(){
+  const [count,setCount]=useState<number>()
+  const check=Storage.get<{at:number,source:string,partial:boolean,cached:boolean}>(orgKey("alert_check"),{shared:true})
+  useEffect(()=>{
+    let active=true
+    pendingReminderCount().then(n=>{if(active)setCount(n)}).catch(()=>{if(active)setCount(-1)})
+    return ()=>{active=false}
+  },[])
+  const last=check?(check.source==="widget"?"小组件":"快捷指令")+" · "+new Date(check.at).toLocaleString()+
+    (check.partial?" · 部分日程":check.cached?" · 已核对缓存":""):"尚未后台检查"
+  return <VStack padding={14} spacing={8} alignment="leading" background="secondarySystemGroupedBackground" clipShape={{type:"rect",cornerRadius:16}}>
+    <HStack><Text fontWeight="semibold">开播提醒</Text><Spacer/>
+      <Text foregroundStyle="secondaryLabel">{!alertsEnabled()?"已关闭":count==null?"核对中":count<0?"无法读取":"系统待发 "+count+" 场"}</Text>
+    </HStack>
+    <Text font="footnote" foregroundStyle="secondaryLabel">{last}</Text>
+    <Text font="footnote" foregroundStyle="secondaryLabel">临时开播需添加桌面小组件，或用快捷指令自动化运行 VTuber Now。</Text>
+  </VStack>
+}
 function DataSourceSettings({changed}:{changed?:()=>void}){
   return <ScrollView toolbarVisibility={{visibility:"visible",bars:["navigationBar"]}} navigationTitle="数据源设置" navigationBarTitleDisplayMode="inline" background="systemGroupedBackground">
     <VStack spacing={14} padding={16}>
+      {!Device.isMac&&<ReminderStatus/>}
       <DexAccess accent="#2674EF" changed={()=>{Storage.set(orgKey("holo_updated"),0,{shared:true});changed?.()}}/>
       <Text font="subheadline" foregroundStyle="secondaryLabel">{"上次日程 · "+(Storage.get<string>(orgKey("holo_source"),{shared:true})||"等待刷新")}</Text>
     </VStack>
@@ -342,7 +361,7 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
   const [followedVersion, setFollowedVersion] = useState(0)
   const followed=useMemo(()=>loadFollowed(),[items,followedVersion,tab])
   const streams=useMemo(()=>ranked(items,followed),[items,followed])
-  const alertFailed=Storage.get<boolean>("holo_alert_failed")
+  const alertFailed=Storage.get<boolean>("holo_alert_failed",{shared:true})
   const palette=usePalette()
   const [on,setOn]=useState(()=>alertsEnabled())
   const hot=tab===0&&filter==="热门"

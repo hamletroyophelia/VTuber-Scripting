@@ -20,7 +20,7 @@ function link(s:Stream){
 
 // Serialize refreshes and follow edits so an older rebuild can't restore cancelled alerts.
 let queue=Promise.resolve()
-export function syncFollowNotifications(streams:Stream[],detect=false,monitor=false){
+export function syncFollowNotifications(streams:Stream[],detect=false,monitor=false,partial=false){
   const owner=getOrg()
   queue=queue.then(async()=>{
     if(owner!==getOrg())return
@@ -32,8 +32,13 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
     if(!monitor&&Storage.get(alertKey,shared)==null)Storage.set(alertKey,on,shared)
     const signature=Storage.get<string>(signatureKey,shared)??""
     let failed=false
+    const key=orgKey("follow_events_v2")
+    // A follow or bell edit can be the last foreground action before suspension.
+    // Seed the baseline now, so the next widget pass recognizes a new live.
+    if(!detect&&!monitor&&on&&Storage.get(key,shared)==null&&Storage.get(key)==null){
+      Storage.set(key,current.map(s=>(s.isLive?"live:":"preview:")+s.id),shared)
+    }
     if(detect){
-      const key=orgKey("follow_events_v2")
       const previous=Storage.get<string[]>(key,shared)??Storage.get<string[]>(key)
       const seen=new Set(previous||[])
       const scheduled=new Map(signature.split("\n").map(line=>{
@@ -66,6 +71,11 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
           if((others.includes(s.talent)||others.some(n=>s.channel&&byChannel[n]===s.channel))&&!selected.has(s.id))selected.set(s.id,s)
         }
       }
+      // A short widget run may only have the first page. Never infer a
+      // cancellation from a missing page, or from a failed cache write.
+      if(partial)for(const s of matchFollowed(Storage.get<Stream[]>(orgKey("latest_streams"),shared)||[],[...names])){
+        if(names.has(s.talent)&&!selected.has(s.id))selected.set(s.id,s)
+      }
       const candidates=on?[...selected.values()].filter(s=>!s.isLive&&s.start&&s.start>Date.now()+1000)
         .sort((a,b)=>a.start!-b.start!).slice(0,24):[]
       const entry=(s:Stream)=>`${s.id}|${s.start}`
@@ -75,20 +85,24 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
       if(!pending&&signature)throw Error("无法核对待发提醒")
       if(owner!==getOrg()||on!==alertsEnabled())return
       const wanted=new Set(candidates.map(entry))
-      const kept=new Set<string>(),remove:string[]=[]
+      const kept=new Set<string>(),remove:string[]=[],reserved=new Set<string>()
       const legacy=new Map(signature.split("\n").map(k=>[k.split("|")[0],k]))
       for(const r of pending||[]){
         const info=r.content.userInfo
         if(!r.trigger||r.content.threadIdentifier!=="hololive-followed"||!info?.videoID)continue
         const k=info.start?info.videoID+"|"+info.start:legacy.get(info.videoID)
         if(k&&wanted.has(k)&&!kept.has(k))kept.add(k)
+        else if(partial&&on&&!selected.has(info.videoID)){
+          if(k)reserved.add(k)
+        }
         else remove.push(r.identifier)
       }
       if(remove.length)await Notification.removePendings(remove)
-      const added:string[]=[]
+      const added:string[]=[...reserved]
       for(const s of candidates){
         if(owner!==getOrg()||!alertsEnabled())return
-        if(kept.has(entry(s))){added.push(entry(s));continue}
+        if(kept.delete(entry(s))){added.push(entry(s));continue}
+        if(added.length+kept.size>=24&&partial)continue
         const seconds=Math.ceil((s.start!-Date.now())/1000)
         if(seconds<=0)continue
         const base=link(s)
@@ -100,7 +114,14 @@ export function syncFollowNotifications(streams:Stream[],detect=false,monitor=fa
       }
       Storage.set(signatureKey,added.join("\n"),shared)
     }
-    Storage.set("holo_alert_failed",failed)
-  }).catch(()=>{Storage.set("holo_alert_failed",true)})
+    Storage.set("holo_alert_failed",failed,shared)
+  }).catch(()=>{Storage.set("holo_alert_failed",true,shared)})
   return queue
+}
+
+
+// Query the OS instead of reporting the number of cached schedule entries.
+export async function pendingReminderCount(){
+  const requests=await Notification.getAllPendingsOfCurrentScript()
+  return requests.filter(r=>r.trigger&&r.content.threadIdentifier==="hololive-followed"&&r.content.userInfo?.videoID).length
 }
