@@ -115,9 +115,9 @@ export function Artwork({url,w,h=w,priority=false}:{url:string,w:number,h?:numbe
   },[id])
   const hd=id&&portrait?.id===id?portrait.photo:sharpArt(url,w)
   const src=failed===hd?url:hd
-  return <Picture priority={priority||w>=240} key={src} imageUrl={src} resizable aspectRatio={{value:null,contentMode:"fill"}}
+  return <Picture upgrade={src!==url} priority={priority||w>=240} key={src} imageUrl={src} resizable aspectRatio={{value:null,contentMode:"fill"}}
     scaleEffect={w===h&&w>=100&&src.endsWith("/hqdefault.jpg")?1.35:1}
-    placeholder={(id||w>=240)&&src!==url?<Picture priority={w>=240} imageUrl={url} resizable aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={w===h&&url.endsWith("/hqdefault.jpg")?1.34:1} frame={{width:w,height:h}} clipped/>:undefined}
+    placeholder={src!==url?<Picture priority={priority||w>=100} imageUrl={url} resizable aspectRatio={{value:null,contentMode:"fill"}} scaleEffect={w===h&&url.endsWith("/hqdefault.jpg")?1.34:1} frame={{width:w,height:h}} clipped/>:undefined}
     frame={{width:w,height:h}} clipped onError={()=>{if(src!==url)mark(src)}}/>
 }
 function Cover({url,w,h=w,round=false,icon="music.note",priority=false}:{url:string,w:number,h?:number,round?:boolean,icon?:string,priority?:boolean}){
