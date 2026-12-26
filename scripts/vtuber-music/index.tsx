@@ -1,3 +1,4 @@
+import {LazyHStack} from "scripting"
 import type {VirtualNode} from "scripting"
 import {DesktopSidebar,sidebarWidth} from "./desktop"
 import {softType,nameInk} from "./typography"
@@ -450,7 +451,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
     return <VStack spacing={10} alignment="leading">
       <Text padding={{leading:18}} font={21} fontWeight="bold" foregroundStyle={ink?bgInk:"label"}>{title}</Text>
       <ScrollView axes="horizontal" scrollIndicator="hidden">
-        <HStack spacing={12} padding={{horizontal:18}}>
+        <LazyHStack spacing={12} padding={{horizontal:18}}>
           {songs.map(s=><VStack key={s.url} spacing={0} alignment="leading" frame={{width:side}}><ZoomButton start={music.zoom.start} layer="release" label={"打开专辑 "+s.title} tap={()=>void choose(s)}>
             <VStack alignment="leading" spacing={4} frame={{width:side}}>
               {artwork(s.cover,side,side)}
@@ -459,7 +460,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
           </ZoomButton>
           {member?<Text font={13} foregroundStyle={ink?light:"secondaryLabel"} lineLimit={1}>{join(s.date?.slice(0,4),s.kind)}</Text>:credit(s.artist,13,ink)}
           </VStack>)}
-        </HStack>
+        </LazyHStack>
       </ScrollView>
     </VStack>
   }
@@ -598,7 +599,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
       {music.feed()}
       {!!picks.length&&<Text font={22} fontWeight="bold" padding={{horizontal:18}}>新作推荐</Text>}
       {!!picks.length&&<ScrollView axes="horizontal" scrollIndicator="hidden">
-        <HStack spacing={12} padding={{horizontal:18}}>
+        <LazyHStack spacing={12} padding={{horizontal:18}}>
           {picks.map(({s,reason})=>
             <ZStack key={s.url} frame={{width:size,height:cardHeight+28}} background="#181818" clipShape={{type:"rect",cornerRadius:20,style:"continuous"}}>
               <Picture imageUrl={s.cover} resizable scaleToFill frame={{width:size,height:cardHeight+28}} clipped blur={25} opacity={.53}/>
@@ -614,7 +615,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
               </HStack>
             </ZStack>
           )}
-        </HStack>
+        </LazyHStack>
       </ScrollView>}
       {shelf("更多新作",rest)}
       {music.recentlyPlayed()}

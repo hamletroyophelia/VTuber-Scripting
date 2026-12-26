@@ -1,3 +1,4 @@
+import {LazyHStack} from "scripting"
 import {getOrg} from "./org"
 import {memberColor} from "./oshi"
 import {softType,nameInk} from "./typography"
@@ -30,10 +31,10 @@ export function VideoCover({id,url}:{id:string,url:string}){
   const large=/^[\w-]{11}$/.test(id)&&url==="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg"&&failed!==id
   const src=large?"https://i.ytimg.com/vi/"+id+"/maxresdefault.jpg":url
   const placeholder=<RoundedRectangle cornerRadius={0} fill="#162239" aspectRatio={{value:16/9,contentMode:"fit"}} frame={{maxWidth:"infinity"}}/>
-  // Reuse the schedule thumbnail while the larger desktop artwork downloads.
-  const preview=Device.isMac&&large?<Picture imageUrl={url} priority resizable
+  // Reuse the schedule thumbnail while the larger artwork downloads.
+  const preview=large?<Picture imageUrl={url} priority resizable
     aspectRatio={{value:16/9,contentMode:"fit"}} frame={{maxWidth:"infinity"}} placeholder={placeholder}/>:placeholder
-  return <Picture key={src} imageUrl={src} resizable aspectRatio={{value:16/9,contentMode:"fit"}} frame={{maxWidth:"infinity"}}
+  return <Picture upgrade={large} key={src} imageUrl={src} resizable aspectRatio={{value:16/9,contentMode:"fit"}} frame={{maxWidth:"infinity"}}
     placeholder={preview}
     onError={()=>{if(large)mark(id)}}/>
 }
@@ -56,7 +57,7 @@ export function LiveRail({items,compact}:{items:Stream[],compact:boolean}){
   const palette=usePalette()
   const live=items.filter(s=>s.isLive)
   return <ScrollView axes="horizontal" scrollIndicator="hidden">
-    <HStack spacing={10} padding={{horizontal:1,vertical:2}}>
+    <LazyHStack spacing={10} padding={{horizontal:1,vertical:2}}>
       {live.map(s=><NavigationLink key={s.id} destination={<MemberRoute name={s.talent} channelId={s.channel} avatar={s.avatar}/>} buttonStyle="plain" accessibilityLabel={s.talent+" 的主页"}>
         <VStack spacing={5} frame={{width:compact?41:60}}>
           <ZStack alignment="bottomTrailing">
@@ -68,7 +69,7 @@ export function LiveRail({items,compact}:{items:Stream[],compact:boolean}){
           {!compact && <Text {...softType(s.talent,11,"medium")} lineLimit={1}>{s.talent}</Text>}
         </VStack>
       </NavigationLink>)}
-    </HStack>
+    </LazyHStack>
   </ScrollView>
 }
 

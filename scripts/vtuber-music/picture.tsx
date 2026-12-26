@@ -1,7 +1,7 @@
 import {Image,fetch,useEffect,useState,VStack,type ImageProps,type CommonViewProps} from "scripting"
 
 // Device-local, disposable artwork only. No signed media URLs or credentials.
-const limits={files:240,bytes:24*1024*1024,item:3*1024*1024,parallel:3,
+const limits={files:240,bytes:24*1024*1024,item:3*1024*1024,parallel:3,upgradeDelay:240,widgetDelay:650,
   avatar:7*86400000,cover:86400000,stale:14*86400000}
 const prefix="vt_music_picture_v1_"
 type Entry={key:string,at:number,size:number}
@@ -119,7 +119,7 @@ export async function widgetImage(url:string){
   if(!image)return null
   try{return image.preparingThumbnail({width:224,height:224})||image}catch{return image}
 }
-export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>boolean,priority=false){
+export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>boolean,priority=false,upgrade=false){
   if(!allowedImage(url))return null
   if(!alive())return null
   const cached=recent(url)
@@ -138,6 +138,14 @@ export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>bo
     }else{discard(old.key);images.delete(id)}
   }
   if((missing.get(id)||0)>Date.now())return stale
+  // Cached artwork is immediate. Give small previews the first network slots.
+  if(upgrade&&!pending.has(id)){
+    await new Promise<void>(resolve=>setTimeout(resolve,limits.upgradeDelay))
+    if(!alive())return stale
+    const hit=recent(url)
+    if(hit)return hit
+    if((missing.get(id)||0)>Date.now())return stale
+  }
   let job=pending.get(id)
   if(!job){
     const listeners=new Set([alive])
@@ -150,18 +158,20 @@ export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>bo
   if(image&&alive())retain(url,image,Date.now()+ttl)
   return image||stale
 }
-type Props=Extract<ImageProps,{imageUrl:unknown}>&CommonViewProps&{imageUrl:string,priority?:boolean}
-export function Picture({imageUrl,priority,placeholder,onError,...props}:Props){
+type Props=Extract<ImageProps,{imageUrl:unknown}>&CommonViewProps&{imageUrl:string,priority?:boolean,upgrade?:boolean}
+export function Picture({imageUrl,priority,upgrade,placeholder,onError,...props}:Props){
   const [hit,set]=useState<{url:string,image:UIImage|null} | undefined>(()=>{const image=recent(imageUrl);return image?{url:imageUrl,image}:undefined})
   useEffect(()=>{
     if(hit?.url===imageUrl&&hit.image&&recent(imageUrl)===hit.image)return
     let active=true
     const show=(image:UIImage|null)=>{if(active)set({url:imageUrl,image})}
-    void picture(imageUrl,show,()=>active,priority).then(show,()=>show(null))
+    void picture(imageUrl,show,()=>active,priority,upgrade).then(show,()=>show(null))
     return ()=>{active=false}
-  },[imageUrl,priority])
+  },[imageUrl,priority,upgrade])
   if(!hit||hit.url!==imageUrl)return placeholder??<VStack frame={props.frame} background="secondarySystemFill"/>
   if(hit.image)return <Image {...props} image={hit.image}/>
+  // A missing HD variant should never evict the preview or retry via native Image.
+  if(upgrade&&placeholder&&allowedImage(imageUrl))return placeholder
   return <Image {...props} imageUrl={imageUrl} placeholder={placeholder} onError={onError}/>
 }
 
@@ -200,6 +210,8 @@ export function saveWidgetImages(fresh:Map<string,UIImage>){
   }catch{/* Storage limits must not prevent presentation. */}
 }
 export async function warmWidget(urls:string[],alive:()=>boolean){
+  await new Promise<void>(resolve=>setTimeout(resolve,limits.widgetDelay))
+  if(!alive())return false
   const previous=tiles()
   const wanted=[...new Set(urls.filter(Boolean))].slice(0,10)
   const fresh=await Promise.all(wanted.map(async src=>{
