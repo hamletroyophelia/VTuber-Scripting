@@ -1,3 +1,4 @@
+import {TabStage} from "./glassDock"
 import {DesktopSidebar,sidebarWidth} from "./desktop"
 import {softType,nameInk} from "./typography"
 import {Picture} from "./picture"
@@ -477,12 +478,8 @@ function Main({compact,narrow,width:windowWidth=390,switchOrg}:{switchOrg?:(s:st
           <Dock width={Math.min(480,width-24)} compact={compact} tab={tab} select={i=>{if(i===tab)return;setTab(i);setQuery("");setSearching(false)}}/>
         </HStack>
       }}}>
-    {/* A new tab owns a fresh scroll origin. Keep the dock and player out of its transition. */}
-    <ZStack alignment="top" frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}
-      animation={{animation:Animation.easeOut(.18),value:tab}}>
-    <VStack key={"page-"+tab} spacing={0} transition={Transition.opacity()}
-      frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}>
-    {hot?<VStack spacing={10} padding={{top:compact?4:10,bottom:6}} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}} navigationTitle={Device.isMac?"VTuber Now":""} navigationBarTitleDisplayMode="inline">
+    <TabStage width={width} tab={tab} count={3} keep={!searching&&!hot&&!library&&!followFeed} page={
+    hot?<VStack spacing={10} padding={{top:compact?4:10,bottom:6}} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}} navigationTitle={Device.isMac?"VTuber Now":""} navigationBarTitleDisplayMode="inline">
       {header}
       <VStack padding={{horizontal:14}}><HotWorks play={viewer.play} query={query}/></VStack>
     </VStack>:tab<2 ? <ScrollView refreshable={refreshPage} navigationTitle={Device.isMac?"VTuber Now":""} navigationBarTitleDisplayMode="inline">
@@ -522,9 +519,8 @@ function Main({compact,narrow,width:windowWidth=390,switchOrg}:{switchOrg?:(s:st
         {followFeed&&<FollowUpdates key={scope+":"+followed.join("|")} names={followed} scope={scope} query={query} refresh={refreshID} play={viewer.play}/>}
         </VStack>}
       </VStack>
-    </ScrollView>:<IdolsListPage compact={compact} play={viewer.play} streams={streams} changed={changed}/>}
-    </VStack>
-    </ZStack>
+    </ScrollView>:<IdolsListPage compact={compact} play={viewer.play} streams={streams} changed={changed}/>
+    }/>
       </VStack>
     </ZStack>
   </NavigationStack>

@@ -5,7 +5,7 @@ import {publicCache} from "./publicCache"
 import {Picture} from "./picture"
 import {ChannelArt} from "./channelArt"
 import {memberColor,memberTheme} from "./oshi"
-import {GlassDock} from "./glassDock"
+import {GlassDock,TabStage} from "./glassDock"
 import {ZoomButton} from "./zoom"
 import {MusicRank} from "./musicRank"
 import {MusicTrend,cachedAudience,listeners} from "./musicTrend"
@@ -881,10 +881,8 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
     <RoundedRectangle cornerRadius={0} fill={bg} ignoresSafeArea={{regions:"container"}}/>
   }>
     <ZStack alignment="bottom" frame={{width:w,height:h}} accessibilityHidden={music.active} allowsHitTesting={!music.active}>
-    {/* Fade only the tab surface. The mini player, dock and media stay mounted. */}
-    <ZStack alignment="top" frame={{width:w,height:h,alignment:"top"}}
-      animation={{animation:Animation.easeOut(.18),value:tab}}>
-    <ZStack key={"page-"+tab} transition={Transition.opacity()} alignment="top" frame={{width:w,height:h,alignment:"top"}}>
+    <TabStage width={w} key={org} tab={tab} count={tabs.length} keep={!immersive&&!chartID&&!ranking&&!query} page={
+    <ZStack alignment="top" frame={{width:w,height:h,alignment:"top"}}>
     {ranking&&<VStack key="artist-ranking" opacity={immersive||chartID?0:1} accessibilityHidden={immersive||!!chartID} allowsHitTesting={!immersive&&!chartID} spacing={12} frame={{width:w,height:h,alignment:"top"}}>
       {heading(tabs[tab],isHolo()?()=>void refresh():undefined)}
       <VStack spacing={10} padding={{horizontal:18,bottom:dockInset}}>
@@ -926,7 +924,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
       </HStack>
     </VStack>}
     </ZStack>
-    </ZStack>
+    }/>
     <RoundedRectangle cornerRadius={0} frame={{width:w,height:artistVisible&&!selected?dockInset:dockInset+32}}
       fill={{colors:["rgba(255,255,255,0)","rgba(255,255,255,0.82)",bg],startPoint:"top",endPoint:"bottom"}} allowsHitTesting={false}/>
     {!rail&&<MusicDock w={w} tab={tab} go={go}/>}
