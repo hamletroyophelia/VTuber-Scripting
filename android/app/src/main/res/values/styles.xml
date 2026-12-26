@@ -1,0 +1,11 @@
+<resources>
+    <color name="icon_background">#1455AE</color>
+    <string name="app_name">VTuber Now &amp; Music</string>
+    <style name="Theme.VTuber" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F6F8FF</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#125BC5</item>
+    </style>
+</resources>

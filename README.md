@@ -1,8 +1,60 @@
-# VTuber Scripting
+# VTuber Now & Music
 
-[English](README.en.md) · [安装](#install) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
+[English](README.en.md) · [Android 下载](#android) · [Scripting 安装](#install) · [Android 实拍](#android-gallery) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
 
-[![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+在 **Now** 里回放频道排行，点开艺人查看某一天的变化。在 **Music** 里跟踪每月听众、原创曲播放，按原创、翻唱或歌回找作品。
+
+[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+
+| 功能 | iOS、iPadOS、macOS · Scripting | Android · Rust + Compose |
+|---|---|---|
+| 应用入口 | 分别安装 Now 和 Music | 同一个应用，四个主标签 |
+| Now 排行与趋势 | 订阅、视频播放、7 天与 30 天增量、直播统计 | 同类频道指标和回放，直播统计需 Holodex |
+| Music 排行与趋势 | 每月听众、原创曲累计播放、30 天增量 | 相同指标，另有独立的关注者曲线 |
+| 艺人和作品 | 主页、发行、原创、翻唱、歌回、全部 | 跨榜查看趋势、分类、发行、关注和最近选曲 |
+| 直播与播放 | 日程、回放、切片、前台播放器 | 日程、预告、底部选曲栏，交由官方应用或浏览器播放 |
+| 系统集成 | 主屏幕组件、开播提醒和 Mac 菜单栏等，依平台而定 | 自适应导航、系统明暗色、Android 12 起动态配色。暂无小组件和通知 |
+
+<a id="android"></a>
+## Android 预览版
+
+**[下载 APK · 0.1.0-preview](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+
+Android 8.0 及以上，支持 `arm64-v8a` 与 `x86_64`。核对 SHA-256 后打开 APK 安装。包名为 `dev.roy.vtuber`。本次使用 Android Debug 测试证书，关闭了应用调试。签名不同的版本无法直接覆盖安装，卸载会清空本地历史。
+
+首次启动需联网。默认 Hololive 支持免密钥查看公开数据。需要其他组织、直播统计或更多演出时，在右上角「组织与数据源」输入自己的 Holodex 密钥，仅限本次进程使用。原创曲播放从首次完整采集起逐日积累，未观测到的日期不会补零。
+
+<a id="android-gallery"></a>
+### Android 实拍
+
+Android 9 模拟器，x86_64，720 × 1560。以下为已安装预览版的原始截图。云端模拟器不能直连全部来源，实拍使用本项目 Rust 程序在云端采集并导入测试设备的真实公开缓存。统计日和实际覆盖人数见各图。安装包不含这些榜单，封面不可用时显示唱片图标。
+
+| Now · 视频播放榜 | Now · 个人趋势 | Music · 听众榜 | Music · 个人趋势 |
+|:---:|:---:|:---:|:---:|
+| <a href="android/screenshots/now-rank.png"><img src="android/screenshots/now-rank.png" alt="Now · 视频播放榜" width="208"></a> | <a href="android/screenshots/now-trend.png"><img src="android/screenshots/now-trend.png" alt="Now · 个人趋势" width="208"></a> | <a href="android/screenshots/music-rank.png"><img src="android/screenshots/music-rank.png" alt="Music · 听众榜" width="208"></a> | <a href="android/screenshots/music-trend.png"><img src="android/screenshots/music-trend.png" alt="Music · 个人趋势" width="208"></a> |
+
+| 原创与分类 | 歌回 | 官方播放入口 | 底部选曲栏 |
+|:---:|:---:|:---:|:---:|
+| <a href="android/screenshots/music-songs.png"><img src="android/screenshots/music-songs.png" alt="原创与分类" width="208"></a> | <a href="android/screenshots/music-karaoke.png"><img src="android/screenshots/music-karaoke.png" alt="歌回" width="208"></a> | <a href="android/screenshots/play-options.png"><img src="android/screenshots/play-options.png" alt="官方播放入口" width="208"></a> | <a href="android/screenshots/mini-player.png"><img src="android/screenshots/mini-player.png" alt="底部选曲栏" width="208"></a> |
+
+[更多实拍](android/screenshots) · [运行与验证记录](android/TESTING.md) · [Android 设计与参考组件](android/REFERENCES.md)
+
+### 从源码构建
+
+在 Linux 或 macOS 设置 JDK 17、Rust 1.88+、Android SDK 35、Build Tools 35.0.0 和 NDK 28.2.13676358，配置 `JAVA_HOME` 和 `ANDROID_HOME`。完整命令见 [Android 工程说明](android/README.md)。
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cd android
+./gradlew :app:assemblePreview
+./tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
+```
+
+Android 读取 [DigitalCreators](https://digitalcreators.jp/)、[Hololive Spotify Stats](https://holo-spotify-stats.jirikunes.eu/)、[VTUBER CHART LOG](https://vtuber.lunaety.com/)、hololive 官方页面与可选的 [Holodex](https://docs.holodex.net/#section/LICENSE) 元数据。音视频由原平台提供。本项目独立开发，作品与图像归原权利人。第三方组件遵循各自许可，仓库没有统一许可文件。[数据与缓存](android/README.md#data) · [隐私](android/PRIVACY.md) · [Android 软件许可](android/app/src/main/assets/third-party.txt) · [Scripting 许可与署名](THIRD_PARTY_NOTICES.md)
+
+## Scripting · iOS、iPadOS 与 macOS
+
+安装 [Scripting](https://scripting.fun/) 后可从上游安装 [VTuber Now](https://github.com/ScriptingApp/scripts/releases/latest/download/vtuber-now.scripting) 与 [VTuber Music](https://github.com/ScriptingApp/scripts/releases/latest/download/vtuber-music.scripting)。2026-12-26 核对的上游版本为 Now 2.1.0 和 Music 3.1.0。本仓库保留独立开发的脚本目录、历史标签和原手动安装方式，版本号与上游分别维护。
 
 <a id="install"></a>
 ## 安装
