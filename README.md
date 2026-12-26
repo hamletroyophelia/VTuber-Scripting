@@ -18,6 +18,18 @@
 
 开播提醒需要通知权限，新场次依赖系统刷新。受 [Google 播放政策](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions)限制，YouTube 内嵌播放仅支持前台。
 
+## 字体与应援色
+
+对比图左侧是原字体，右侧是新版圆体。成员名的渐变取自各自的应援色。
+
+<p align="center">
+  <a href="docs/typography/comparison.jpg"><img src="docs/typography/comparison.jpg" alt="浅色与深色字体对比" width="380"></a>
+  <a href="docs/typography/now-members.jpg"><img src="docs/typography/now-members.jpg" alt="VTuber Now 成员列表" width="202"></a>
+  <a href="docs/typography/music-player.jpg"><img src="docs/typography/music-player.jpg" alt="VTuber Music 播放页" width="186"></a>
+</p>
+
+以上为 Scripting Mac 版样张和应用内预览，使用示例数据。播放器仅展示布局。
+
 <a id="now-gallery"></a>
 ## VTuber Now 截图
 

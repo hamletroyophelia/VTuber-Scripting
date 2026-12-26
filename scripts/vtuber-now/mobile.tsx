@@ -105,7 +105,7 @@ export function VideoCard({watch,s,changed,detail,compact,following,artist}:{wat
     <VStack alignment="leading" spacing={9} padding={{horizontal:18,vertical:13}} frame={{maxWidth:"infinity",alignment:"leading"}}>
       {!!s.topic&&!(s.title||"").toLowerCase().includes(s.topic.replace(/_/g," ").toLowerCase())&&<Text font={12} fontWeight="semibold" foregroundStyle={palette.blue} lineLimit={1}>{s.topic.replace(/_/g," ")}</Text>}
       <VideoLink id={s.id} label={"查看详情 "+s.title} detail={detail}>
-        <Text {...softType(s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告"),compact?15:16,"semibold")} lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",minHeight:32,alignment:"leading"}} contentShape="rect">{s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告")}</Text>
+        <Text {...softType(s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告"),compact?15:16,"semibold")} lineLimit={2} lineSpacing={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",minHeight:32,alignment:"leading"}} contentShape="rect">{s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告")}</Text>
       </VideoLink>
       <HStack spacing={8}>
       <NavigationLink buttonStyle="plain" accessibilityLabel={s.talent+" 的频道"} destination={artist||detail}>

@@ -58,6 +58,8 @@ Channel, stream and video data by [Holodex](https://holodex.net/) · [HolodexNet
 
 [Component details and data sources](../../README.en.md#credits) · [License notices](../../THIRD_PARTY_NOTICES.md)
 
+[See the type comparison and in-app previews](../../README.en.md#typography)
+
 <a id="gallery"></a>
 ## Screenshots
 

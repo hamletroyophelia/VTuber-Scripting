@@ -255,10 +255,10 @@ function IdolsListPage({streams,changed,play}:{play:ReturnType<typeof useVideoSh
               <Portrait p={p} size={46} live={active}/>
               <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
                 <HStack spacing={5}>
-                  <Text {...softType(p.name,15,"semibold")} {...nameInk(memberColor(getOrg(),channelId||"",p.name),darkName)} lineLimit={1}>{p.name}</Text>
+                  <Text {...softType(p.name,16,"semibold")} {...nameInk(memberColor(getOrg(),channelId||"",p.name),darkName)} lineLimit={1}>{p.name}</Text>
                   {likes&&<Image systemName="heart.fill" font={12} foregroundStyle="#F13457"/>}
                 </HStack>
-                <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1}>{next?.title||p.group}</Text>
+                <Text {...softType(next?.title||p.group,13,"regular")} foregroundStyle="secondaryLabel" lineLimit={1}>{next?.title||p.group}</Text>
               </VStack>
               {active?<HStack spacing={4} padding={{horizontal:8,vertical:5}} background="#FC315619" clipShape="capsule">
                 <Image systemName="waveform" font={11} foregroundStyle="#FB345A"/>

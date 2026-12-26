@@ -18,6 +18,18 @@
 
 Alerts require notification permission. New streams depend on system refreshes. Embedded YouTube playback is foreground-only under [Google’s player policies](https://developers.google.com/youtube/terms/developer-policies#i.-additional-prohibitions).
 
+## Typography
+
+The left column shows the previous type, the right shows the rounded update. Member names use a gradient based on each member’s color.
+
+<p align="center">
+  <a href="docs/typography/comparison.jpg"><img src="docs/typography/comparison.jpg" alt="Before and after in light and dark mode" width="380"></a>
+  <a href="docs/typography/now-members.jpg"><img src="docs/typography/now-members.jpg" alt="VTuber Now member list" width="202"></a>
+  <a href="docs/typography/music-player.jpg"><img src="docs/typography/music-player.jpg" alt="VTuber Music player" width="186"></a>
+</p>
+
+Scripting for Mac previews with sample data. The player preview shows layout only.
+
 <a id="now-gallery"></a>
 ## VTuber Now Screenshots
 

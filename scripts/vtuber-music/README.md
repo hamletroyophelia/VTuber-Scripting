@@ -58,6 +58,8 @@
 
 [组件用途和数据来源](../../README.md#credits) · [许可与署名](../../THIRD_PARTY_NOTICES.md)
 
+[查看字体对比和应用内预览](../../README.md#字体与应援色)
+
 <a id="gallery"></a>
 ## 截图
 

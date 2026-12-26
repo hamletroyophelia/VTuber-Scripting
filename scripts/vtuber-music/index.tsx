@@ -394,7 +394,8 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     }
     return <Button buttonStyle="plain" accessibilityLabel={"查看艺人 "+name} action={tap}>
       <HStack spacing={4} frame={{minHeight:size>15?36:28}} contentShape="rect" foregroundStyle={onCover?"white":ink?light:"secondaryLabel"}>
-        <Text font={size} lineLimit={size>15?2:1} minScaleFactor={.85}>{name}</Text>
+        <Text {...softType(name,size,"medium")} {...(!ink&&!onCover&&!/[,、，&＆]/.test(name)?nameInk(memberColor(getOrg(),"",name,alias),false):{})}
+          lineLimit={size>15?2:1} minScaleFactor={.95}>{name}</Text>
         <Image systemName="chevron.right" font={size-3}/>
       </HStack>
     </Button>

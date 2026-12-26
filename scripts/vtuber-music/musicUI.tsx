@@ -17,7 +17,7 @@ import {type PersonalList,moveTrack,playNext,storeQueue,restoreQueue,checkpoint,
 import {MediaStage,isMacHost,mediaTarget} from "./stage"
 
 // Keep durations and controls readable while long titles use the available lines.
-const titleFit={lineLimit:2,minScaleFactor:.9,multilineTextAlignment:"leading" as const,fixedSize:{horizontal:false,vertical:true}}
+const titleFit={lineLimit:2,lineSpacing:2,minScaleFactor:.9,multilineTextAlignment:"leading" as const,fixedSize:{horizontal:false,vertical:true}}
 export const segmentWidth=(width:number,count=3)=>Math.floor((width-36-8)/count)
 export const dockWidth=(width:number)=>Math.floor((Math.min(480,width-24)-8)/4)*4+8
 const oneLine={lineLimit:1,minScaleFactor:.85,allowsTightening:true}
@@ -205,7 +205,7 @@ function TrackCell({a,t,tap,compact=false,queued=false}:{a:Actions,t:SongCut,tap
   const label=(queued?"切换到 ":"播放 ")+t.title
   const source=useRef<Box>()
   function open(){if(!queued)a.zoom("song",source.current);tap()}
-  return <HStack spacing={10} frame={{maxWidth:"infinity",minHeight:compact?56:64}}>
+  return <HStack spacing={10} frame={{maxWidth:"infinity",minHeight:compact?56:64}} padding={{vertical:compact?0:3}}>
     <ZoomButton source={source} start={queued?()=>{}:a.zoom} layer="song" label={label} tap={tap}><HStack frame={{minWidth:44,minHeight:52}} contentShape="rect"><Cover priority={queued} url={t.art} w={compact?38:queued?44:48}/></HStack>
     </ZoomButton>
     <VStack spacing={0} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
