@@ -1,3 +1,4 @@
+import {DesktopSidebar,sidebarWidth} from "./desktop"
 import {softType,nameInk} from "./typography"
 import {publicCache} from "./publicCache"
 import {Picture} from "./picture"
@@ -168,7 +169,9 @@ function MusicDock({w,tab,go}:{w:number,tab:number,go:(i:number)=>void}){
 }
 
 import {OrgMenu} from "./orgMenu"
-function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:number,bottom?:number}){
+function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:number,top?:number,bottom?:number}){
+  const rail=sidebarWidth(Device.isMac,windowWidth)
+  const w=windowWidth-rail
   const chip=accent,chipText="#FFFFFF"
   const bg=playerBase,card="#F3F3F5"
   const dismiss=Navigation.useDismiss()
@@ -532,7 +535,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     if(info.tracks.length===1&&!names.includes(norm(info.tracks[0].name))&&norm(info.tracks[0].name)!==norm(song.title))return []
     return info.links
   }
-  const music=useMusicBrowser({width:w,height:h,top,bottom,enabled:true,findRelease})
+  const music=useMusicBrowser({width:w,height:h,top,bottom,sidebar:!!rail,enabled:true,findRelease})
   function artistName(name:string){
     const official=directory?.items.find(m=>m.name===name||m.alias===name)
     return official?.name||sources.find(s=>s.name===name)?.artist||name
@@ -816,6 +819,14 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       </VStack>
     </VStack>
   }
+  function navigateMac(i:number,shortcut=""){
+    music.browse()
+    go(i)
+    if(i===1)setMetric(shortcut==="音乐排行"?"rank":"all")
+    if(i===2)setFilter(shortcut==="浏览记录"?"最近打开":"全部")
+    if(shortcut==="歌单")music.library()
+  }
+  const dockInset=rail?(music.mini||music.hasBar?78:12):(music.mini||music.hasBar?146:76)
   function returnOne(){
     if(music.active)music.back()
     else if(chartID)setChartID("")
@@ -824,20 +835,29 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
   }
   const ranking=tab===1&&artistMode==="rank"
   const artistVisible=!!member&&!chartID
-  const dockInset=music.mini||music.hasBar?146:76
   const artistHeader=48+4+35+6+8
   const immersive=!chartID&&!!(member||selected)
   const edgeBack=Device.isMac||!(music.active||chartID||immersive)?undefined:
     DragGesture({minDistance:18,coordinateSpace:"local"}).onEnded(({startLocation,translation})=>{
       if(startLocation.x<=20&&translation.width>=64&&translation.width>2*Math.abs(translation.height))returnOne()
     })
-  return <ZStack alignment="bottom" frame={{width:w,height:h}} simultaneousGesture={edgeBack} environments={{colorScheme:"light"}} tint={accent} background={
+  return <ZStack alignment="bottom" frame={{width:windowWidth,height:h}}>
+    <HStack spacing={0} environments={{colorScheme:"light"}}>
+    {rail>0&&<DesktopSidebar width={rail} music section="快捷访问"
+      main={dockItems.map(([name,icon],i)=>({name,icon,action:()=>navigateMac(i),
+        active:tab===i&&!(i===1&&ranking||i===2&&filter==="最近打开"||music.inLibrary)}))}
+      more={[
+        {name:"音乐排行",icon:"chart.bar.fill",active:ranking,action:()=>navigateMac(1,"音乐排行")},
+        {name:"歌单",icon:"music.note.list",active:music.inLibrary,action:()=>navigateMac(2,"歌单")},
+        {name:"浏览记录",icon:"clock",active:tab===2&&filter==="最近打开"&&!music.inLibrary,action:()=>navigateMac(2,"浏览记录")}
+      ]}/>}
+    <ZStack key="detail" alignment="bottom" frame={{width:w,height:h}} simultaneousGesture={edgeBack} environments={{colorScheme:"light"}} tint={accent} background={
     <RoundedRectangle cornerRadius={0} fill={bg} ignoresSafeArea={{regions:"container"}}/>
   }>
     <ZStack alignment="bottom" frame={{width:w,height:h}} accessibilityHidden={music.active} allowsHitTesting={!music.active}>
     {ranking&&<VStack key="artist-ranking" opacity={immersive||chartID?0:1} accessibilityHidden={immersive||!!chartID} allowsHitTesting={!immersive&&!chartID} spacing={12} frame={{width:w,height:h,alignment:"top"}}>
       {heading(tabs[tab],isHolo()?()=>void refresh():undefined)}
-      <VStack spacing={10} padding={{horizontal:18,bottom:music.mini||music.hasBar?146:76}}>
+      <VStack spacing={10} padding={{horizontal:18,bottom:dockInset}}>
         {artistTabs()}
         <MusicRank key={org} org={org} roster={directory?.items} visit={changeMember} channel={singer=>music.push({kind:"channel",singer})}/>
       </VStack>
@@ -858,13 +878,13 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       </VStack>}
       <ScrollView key={org+(chartID?"chart"+chartID:member?member.url+artistPane:String(tab))}
         frame={{width:w,height:artistVisible?Math.max(1,h-artistHeader-dockInset):h}} clipped>
-        <VStack spacing={0} frame={{width:w}} padding={{bottom:member&&!chartID?12:music.mini||music.hasBar?164:94}}>
+        <VStack spacing={0} frame={{width:w}} padding={{bottom:member&&!chartID?12:dockInset+18}}>
           {chartID?chartView():member?artist(member):tab===0?discovery():browse()}
         </VStack>
       </ScrollView>
     </VStack>}
     {selected&&<ScrollView key={selected.url} frame={{width:w,height:h}} background={backdrop(selected.cover)} {...music.zoom.style("release")}>
-      <VStack spacing={0} frame={{width:w}} padding={{bottom:music.mini||music.hasBar?164:94}}>{albumView(selected)}</VStack>
+      <VStack spacing={0} frame={{width:w}} padding={{bottom:dockInset+18}}>{albumView(selected)}</VStack>
     </ScrollView>}
     {immersive&&selected&&<VStack frame={{width:w,height:h,alignment:"top"}}>
       <HStack spacing={8} padding={{horizontal:14,top:8}}>
@@ -877,16 +897,18 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     </VStack>}
     <RoundedRectangle cornerRadius={0} frame={{width:w,height:artistVisible&&!selected?dockInset:dockInset+32}}
       fill={{colors:["rgba(255,255,255,0)","rgba(255,255,255,0.82)",bg],startPoint:"top",endPoint:"bottom"}} allowsHitTesting={false}/>
-    <MusicDock w={w} tab={tab} go={go}/>
-    {music.hasBar&&<VStack padding={{horizontal:12,bottom:72}}>{music.bar()}</VStack>}
+    {!rail&&<MusicDock w={w} tab={tab} go={go}/>}
+    {music.hasBar&&<VStack padding={{horizontal:12,bottom:rail?11:72}}>{music.bar()}</VStack>}
     </ZStack>
     <ZStack alignment="bottom">{music.overlay()}</ZStack>
     {music.playerLayer()}
+    </ZStack>
+    </HStack>
 
   </ZStack>
 }
 async function main(){
-  await Navigation.present({element:<GeometryReader>{p=><App width={p.size.width} height={p.size.height} top={p.safeAreaInsets.top} bottom={p.safeAreaInsets.bottom}/>}</GeometryReader>,width:780,height:790,newWindow:Device.isMac,modalPresentationStyle:"fullScreen",swipeBackBehavior:"disabled"})
+  await Navigation.present({element:<GeometryReader>{p=><App width={p.size.width} height={p.size.height} top={p.safeAreaInsets.top} bottom={p.safeAreaInsets.bottom}/>}</GeometryReader>,width:1060,height:760,newWindow:Device.isMac,modalPresentationStyle:"fullScreen",swipeBackBehavior:"disabled"})
   Script.exit()
 }
 void main()

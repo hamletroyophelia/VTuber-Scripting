@@ -39,7 +39,7 @@ function useTerm(state:PageState,seed=""){
   const [term,set]=useState(state.term??seed)
   return [term,(value:string)=>{state.term=value;set(value)}] as const
 }
-type Options={findRelease?:(artist:string,titles:string[])=>Promise<[string,string][]>,width:number,height:number,enabled:boolean,top?:number,bottom?:number}
+type Options={sidebar?:boolean,findRelease?:(artist:string,titles:string[])=>Promise<[string,string][]>,width:number,height:number,enabled:boolean,top?:number,bottom?:number}
 type Actions={
   zoom:ZoomStart,
   findRelease:Options["findRelease"],
@@ -1415,7 +1415,7 @@ export function useMusicBrowser(options:Options){
   // Keep the media host outside conditional page and navigation subtrees.
   function playerLayer(){
     return (playing||mini)&&order&&<VStack key="player" {...zoom.style("song")} zIndex={mini&&queuePage?-1:0} allowsHitTesting={!mini||!queuePage} accessibilityHidden={mini&&queuePage} padding={{bottom:mini?(page?11:72):0}} frame={{width:w,height:playing?h:undefined,alignment:"bottom"}}>
-        <Player key="music-player" mini={mini} barBottom={page?11:72} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} queueVisible={queueVisible} reveal={reveal} done={back} a={a} remember={remember} height={h}/>
+        <Player key="music-player" mini={mini} barBottom={page||options.sidebar?11:72} expand={openPlayer} stop={stop} videoMode={videoMode} setVideo={setVideo} q={order} resume={resume} change={change} queueVisible={queueVisible} reveal={reveal} done={back} a={a} remember={remember} height={h}/>
       </VStack>
   }
   function overlay(){
@@ -1437,6 +1437,11 @@ export function useMusicBrowser(options:Options){
   }
   const artistTracks=(singer:Singer)=><ArtistLibrary key={singer.id} singer={singer} a={a}/>
   const artists=()=>access?<More key={org} a={a} group="channels"/>:feed()
-  return {zoom,back,artists,artistTracks,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
+  function browse(){
+    if(queueVisible)reveal(false)
+    if(playing)present("mini")
+    if(page)go([])
+  }
+  return {zoom,back,browse,inLibrary:page?.kind==="library",artists,artistTracks,active,playing,feed,recentlyPlayed,overlay,playerLayer,refresh,library,lookup,bar,mini,hasBar,access,setup,push,play}
 }
 

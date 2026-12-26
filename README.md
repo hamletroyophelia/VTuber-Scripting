@@ -30,6 +30,15 @@
 
 以上为 Scripting Mac 版样张和应用内预览，使用示例数据。播放器仅展示布局。
 
+## Mac 双栏布局
+
+窗口宽度达到 800 点时，左侧显示导航，右侧显示内容。按 ⌘1–3 切换 Now 的主页、关注和成员，按 ⌘1–4 切换 Music 的主页、艺人、资料库和搜索。缩窄窗口会自动切回底栏。
+
+以下为 Scripting Mac 版的成员页与新发现页，使用示例数据。
+
+[![VTuber Now](docs/mac/now.jpg)](docs/mac/now.jpg)
+[![VTuber Music](docs/mac/music.jpg)](docs/mac/music.jpg)
+
 <a id="now-gallery"></a>
 ## VTuber Now 截图
 

@@ -30,6 +30,15 @@ The left column shows the previous type, the right shows the rounded update. Mem
 
 Scripting for Mac previews with sample data. The player preview shows layout only.
 
+## Mac windows
+
+At 800 points or wider, use the sidebar to browse alongside the current view. Press ⌘1–3 for Home, Following and Members in Now, or ⌘1–4 for Home, Artists, Library and Search in Music. Narrower windows switch to bottom navigation.
+
+These Scripting for Mac previews show Members and Discover with sample data.
+
+[![VTuber Now](docs/mac/now.jpg)](docs/mac/now.jpg)
+[![VTuber Music](docs/mac/music.jpg)](docs/mac/music.jpg)
+
 <a id="now-gallery"></a>
 ## VTuber Now Screenshots
 
