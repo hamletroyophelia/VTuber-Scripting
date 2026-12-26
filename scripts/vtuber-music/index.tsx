@@ -1,3 +1,4 @@
+import type {VirtualNode} from "scripting"
 import {DesktopSidebar,sidebarWidth} from "./desktop"
 import {softType,nameInk} from "./typography"
 import {publicCache} from "./publicCache"
@@ -51,6 +52,16 @@ function get(url:string){
   }).finally(()=>pending.delete(url))
   pending.set(url,job)
   return job
+}
+// A tab change invalidates view requests, but the public roster remains reusable.
+let rosterRequest:Promise<Directory>|undefined
+function fetchDirectory(){
+  if(!rosterRequest)rosterRequest=get(rosterURL).then(html=>{
+    const dir={items:roster(html),at:Date.now()}
+    try{Storage.set(key("directory"),dir)}catch{/* Keep the in-memory directory. */}
+    return dir
+  }).finally(()=>{rosterRequest=undefined})
+  return rosterRequest
 }
 const formatCount=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",")
 function useAudience(active:boolean){
@@ -162,6 +173,17 @@ async function readRelease(s:Song){
 }
 
 const dockItems=tabs.map((label,i)=>[label,icons[i]])
+// Keep the initial JS view tree small even for large artist directories.
+function TrackRows<T>({items,render,spacing=1}:{items:T[],render:(item:T,appear?:()=>void)=>VirtualNode,spacing?:number}){
+  const batch=16
+  const [limit,extend]=useState(batch)
+  const count=Device.isMac?items.length:Math.min(limit,items.length)
+  const more=()=>extend(previous=>Math.max(previous,limit+batch))
+  return <LazyVStack spacing={spacing}>
+    {items.slice(0,count).map((item,i)=>render(item,count<items.length&&i===count-5?more:undefined))}
+  </LazyVStack>
+}
+
 function MusicDock({w,tab,go}:{w:number,tab:number,go:(i:number)=>void}){
   return <VStack padding={{horizontal:12,bottom:8}}>
     <GlassDock width={dockWidth(w)} items={dockItems} tab={tab} select={go} accent={accent}/>
@@ -275,10 +297,8 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
     setBusy(true);setNote("")
     try{
       if(browsing){
-        const items=roster(await get(rosterURL))
-        if(id!==seq.current)return
-        const dir={items,at:Date.now()}
-        setDirectory(dir);Storage.set(key("directory"),dir)
+        const dir=await fetchDirectory()
+        if(id===seq.current)setDirectory(dir)
         return
       }
       const n=more?(home?.page||0)+1:1
@@ -320,6 +340,12 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
     if(browsing?(!directory||Date.now()-directory.at>86400000):(tab!==2||member)&&(!page||Date.now()-page.at>900000))void refresh()
     return ()=>{seq.current++}
   },[tab,member?.url,org])
+  useEffect(()=>{
+    if(!isHolo()||directory?.items.length)return
+    let active=true
+    void fetchDirectory().then(dir=>{if(active)setDirectory(dir)}).catch(()=>{})
+    return ()=>{active=false}
+  },[org])
   useEffect(()=>()=>{ticket.current++},[])
   function open(url:string){void Safari.openURL(url)}
   async function choose(s:Song){
@@ -403,8 +429,8 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
       </HStack>
     </Button>
   }
-  function row(s:Song,ink=false){
-    return <HStack key={s.url} spacing={4}>
+  function row(s:Song,ink=false,appear?:()=>void){
+    return <HStack onAppear={appear} key={s.url} spacing={4}>
       <ZoomButton start={music.zoom.start} layer="release" label={"打开作品 "+s.title} tap={()=>{record();void choose(s)}}><Art song={s} size={49}/></ZoomButton>
       <VStack spacing={0} alignment="leading" padding={{leading:8}} frame={{maxWidth:"infinity",minHeight:64,alignment:"leading"}}>
         <Button buttonStyle="plain" action={()=>{music.zoom.start("release");record();void choose(s)}}>
@@ -450,9 +476,9 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
       {!!query&&controls("xmark.circle.fill","清空",()=>setQuery(""),32,"rgba(0,0,0,0.0)","secondaryLabel")}
     </HStack>
   }
-  function person(m:Member,ranking?:{rank:number,score:number}){
+  function person(m:Member,ranking?:{rank:number,score:number},appear?:()=>void){
     const size=ranking?40:52
-    return <Button key={(ranking?metric:"plain")+"-"+m.url} buttonStyle="plain" action={()=>{record();changeMember(m)}}>
+    return <Button onAppear={appear} key={(ranking?metric:"plain")+"-"+m.url} buttonStyle="plain" action={()=>{record();changeMember(m)}}>
       <HStack spacing={ranking?6:12} frame={{maxWidth:"infinity",minHeight:65}} contentShape="rect">
         {ranking&&<Text monospacedDigit font={13} lineLimit={1} minScaleFactor={.75} fontWeight="bold" foregroundStyle={ranking.rank<=3?accent:"secondaryLabel"} frame={{width:26}}>{String(ranking.rank).padStart(2,"0")}</Text>}
         {artwork(m.avatar,size,size,size/2)}
@@ -593,7 +619,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
       {shelf("更多新作",rest)}
       {music.recentlyPlayed()}
       {isHolo()&&<LazyVStack spacing={2} padding={{horizontal:18}}>
-        {songs.slice(12).map(s=>row(s))}
+        <TrackRows items={songs.slice(12)} spacing={2} render={(song,appear)=>row(song,false,appear)}/>
         {busy&&<ProgressView/>}
         {!!note&&<Button title={note+" · 重试"} action={()=>void refresh()}/>}
         {home?.next&&!busy&&<Button buttonStyle="plain" action={()=>void refresh(true)}><Text foregroundStyle={accent} font={16} padding={12}>载入更多作品</Text></Button>}
@@ -651,7 +677,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
           </Button>)}
         </HStack>}
         {!!note&&<Button title={note+" · 重试"} action={()=>void refresh()}/>}
-        {busy&&<ProgressView/>}
+        {busy&&tab===3&&!directory?.items.length&&<ProgressView/>}
         {tab===3&&!cutsOnly&&!q&&!scope&&!!history.length&&<VStack spacing={6}>
           <HStack><Text font={19} fontWeight="bold">最近搜索</Text><Spacer/><Button buttonStyle="plain" action={()=>{setHistory([]);Storage.set(key("queries"),[])}}><Text foregroundStyle={accent}>清除</Text></Button></HStack>
           {history.map(v=><Button key={v} buttonStyle="plain" action={()=>setQuery(v)}><HStack frame={{height:44}} contentShape="rect"><Image systemName="clock" foregroundStyle="secondaryLabel"/><Text lineLimit={1} minScaleFactor={.9}>{v}</Text><Spacer/></HStack></Button>)}
@@ -671,12 +697,12 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
           </HStack>)}
         </LazyVStack>}
         {tab===3&&!!q&&!cutsOnly&&!!candidates.length&&<Text font={18} fontWeight="bold" frame={{maxWidth:"infinity",alignment:"leading"}}>艺人</Text>}
-        {ranked?<VStack key={metric} spacing={1}>{ranked.map(row=>person(row.m,row))}</VStack>:
-          tab!==2&&(tab===1||!!q||scope)&&<LazyVStack key="directory" spacing={1}>{(tab===1?candidates:candidates.slice(0,limit)).map(m=>person(m))}</LazyVStack>}
+        {ranked?<TrackRows key={metric+":"+q} items={ranked} render={(r,appear)=>person(r.m,r,appear)}/>:
+          tab!==2&&(tab===1||!!q||scope)&&<TrackRows key={"directory:"+q+":"+scope} items={tab===1?candidates:candidates.slice(0,limit)} render={(m,appear)=>person(m,undefined,appear)}/>}
         {tab===3&&candidates.length>limit&&<Button title="更多艺人" action={()=>setLimit(limit+16)}/>}
         {(tab===2||tab===3&&!cutsOnly&&(q!==""||scope))&&<LazyVStack spacing={2}>
           {tab===3&&!!q&&!!results.length&&<Text font={18} fontWeight="bold" frame={{maxWidth:"infinity",alignment:"leading"}} padding={{vertical:6}}>作品</Text>}
-          {results.map(s=>row(s))}
+          <TrackRows key={filter+":"+q} items={results} spacing={2} render={(song,appear)=>row(song,false,appear)}/>
           {!results.length&&(tab===2||!candidates.length)&&!busy&&!(tab===3&&music.access&&!scope)&&<Text padding={20} foregroundStyle="secondaryLabel">{q?"已加载的作品中没有匹配项":filter==="最近打开"?"还没有打开过作品":"点星标收藏作品"}</Text>}
         </LazyVStack>}
       </VStack>
