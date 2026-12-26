@@ -4,7 +4,7 @@
 
 Replay channel rankings in **Now** and open an artist’s trend at a specific date. Switch to **Music** to explore monthly listeners, original music video views, covers and karaoke streams.
 
-[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | Feature | iOS, iPadOS and macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
@@ -18,11 +18,11 @@ Replay channel rankings in **Now** and open an artist’s trend at a specific da
 <a id="android"></a>
 ## Android preview
 
-**[Download APK · 0.1.0-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+**[Download APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview)
 
-The [tagged distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.0-preview/android/distribution) contains the APK and checksums. The automatic GitHub archives also include the APK. The clean source archive and 30 emulator screenshots are available separately.
+Version 0.1.1 improves rankings on 320 dp screens and at larger font sizes. Song rows keep view counts and units together. Install it directly over [0.1.0-preview](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) to retain app data.
 
-The main branch includes [post-release improvements for 320 dp screens and large fonts](android/TESTING.md#compact). To build the code that shipped in the APK above, use the separate source ZIP in the release notes.
+[Source ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [Device screenshots](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-screenshots.zip) · [Before and after](android/verification/0.1.1/README.md) · [Signature and upgrade checks](android/TESTING.md#preview-011). GitHub’s automatic tag archives also contain the APK under [android/distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.1-preview/android/distribution).
 
 Requires Android 8.0 or newer on `arm64-v8a` or `x86_64`. Verify the SHA-256 checksum, then open the APK in the system installer. The preview uses Simplified Chinese UI and keeps original artist and song names. Package `dev.roy.vtuber` is signed with an Android Debug test certificate and has debugging disabled. An APK signed with another key cannot update it in place. Uninstalling erases local history.
 
@@ -31,7 +31,13 @@ The app needs a network connection on first use. Public Hololive sources work wi
 <a id="android-gallery"></a>
 ### Android screenshots
 
-These unedited captures are from the installed preview on an Android 9 x86_64 emulator at 720 × 1560. The cloud emulator could not reach all sources directly. The Rust client collected real public metadata on the host and loaded its cache onto the test device. Dates and coverage are shown in each chart. The APK ships without these rankings. A drawn record icon appears when artwork is unavailable.
+**0.1.1-preview** running after an in-place upgrade on Android 8.0 x86_64 at 320 dp (480 × 960). The Rust client collected public metadata on the host. The cache persisted on the test emulator across the upgrade. No rankings ship with the APK.
+
+| Now · channel views | Music · listeners | Songs and view counts | 1.6× font size |
+|:---:|:---:|:---:|:---:|
+| <a href="android/verification/0.1.1/now.png"><img src="android/verification/0.1.1/now.png" alt="Channel view ranks and date" width="194"></a> | <a href="android/verification/0.1.1/music.png"><img src="android/verification/0.1.1/music.png" alt="Monthly listeners and 30-day changes" width="194"></a> | <a href="android/verification/0.1.1/songs.png"><img src="android/verification/0.1.1/songs.png" alt="Song categories and view counts" width="194"></a> | <a href="android/verification/0.1.1/large.png"><img src="android/verification/0.1.1/large.png" alt="Larger date and filters" width="194"></a> |
+
+**Earlier 0.1.0-preview captures** below are from Android 9 x86_64 at 720 × 1560. The emulator could not reach all sources directly and used the same public cache. A drawn record icon appears when artwork is unavailable.
 
 | Now · channel views | Now · artist trend | Music · monthly listeners | Music · artist trend |
 |:---:|:---:|:---:|:---:|

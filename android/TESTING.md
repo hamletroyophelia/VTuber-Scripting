@@ -1,4 +1,61 @@
-# Android 0.1.0-preview 验证记录
+# Android · 0.1.1-preview
+
+<a id="preview-011"></a>
+## 0.1.0 → 0.1.1 覆盖升级
+
+[GitHub 预览版](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview) · [APK](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk) · [校验值](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [源码](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [本版实拍](verification/0.1.1/README.md)
+
+2026-12-26 在 Android SDK 官方 Android 8.0 模拟器上，以发布用 APK 验证覆盖升级。系统为 `OSR1.180418.004`，x86_64，4 KB 页。窗口为 480 × 960、240 dpi，宽 320 dp。首发安装包从上一版的公开标签重新下载。系统已装有同签名的测试构建，先用公开首发包覆盖并回读核验，再从该首发包升级。
+
+| 检查项 | 结果 |
+|---|---|
+| 应用 ID | `dev.roy.vtuber`，最低 API 26，目标 API 35 |
+| 更新前 | `0.1.0-preview`，版本代码 1，SHA-256 为 `31a01e662cdd577246a0f90d988d60645e077db5f9bd269f2b799877ddf09ffa` |
+| 更新后 | `0.1.1-preview`，版本代码 2，13,195,426 字节，SHA-256 为 `0d75e7fb08479d3f49a37b2c62bf2fe5832d04814c0a71814dd9278edf0467ee` |
+| 签名 | 相同的 Android Debug 测试证书。两个 APK 均通过 `apksigner verify --verbose --print-certs` 验签，使用 APK v2 签名。证书 SHA-256 为 `89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239`。开启 R8，关闭应用调试。 |
+| 安装 | 两次均通过 `adb install -r` 安装。从 `pm path` 取回的两份 `base.apk` 分别与原始文件逐字节相同。升级前后 Android 分配的用户 ID 和首次安装时间均未改变，分别为 `10065` 和 `2026-12-26 04:46:18`。没有卸载、清除数据或重新导入缓存。 |
+| 原生库 | `arm64-v8a` 和 `x86_64` 各有 `libvtuber.so` 与 `libandroidx.graphics.path.so`。验证 ELF 架构、三个 JNI 导出、原生库的所有 LOAD 段与对应的未压缩 ZIP 条目均满足 16 KB 对齐要求。`zipalign -c -P 16 4` 通过。 |
+| 回归测试 | Rust 35 项离线、1 项公开接口、62 项 TypeScript 与 Rust 对照、112 项 Scripting 测试、17 项 Compose 主机测试和 3 项 JNI 测试均通过。`cargo fmt --check` 与 Clippy 的 `-D warnings` 通过。Lint 为 0 个错误和 2 个警告，内容与首发版相同。 |
+
+0.1.0 与 0.1.1 各含 116 个 APK 归档条目，文件名集合相同。逐项比较，差异为清单、`classes.dex`、两份基准配置和两个 ABI 的 `libvtuber.so`。Rust 包版本随应用更新至 0.1.1。本次没有修改榜单算法或历史缓存格式。
+
+在旧版从 Music 听众榜进入星街すいせい的详情页，点空心爱心，确认图标变为实心。升级后从 Now 视频播放榜和 Music 听众榜打开同一艺人，两个详情页仍显示实心爱心。对照的两条趋势如下。
+
+| 页面 | 观测内容 | 结果 |
+|---|---|---|
+| [Now 排行](verification/0.1.1/now.png) → [个人趋势](verification/0.1.1/now-trend.png) | 2026-12-25，57 / 76 个频道入榜 | 30 条频道播放记录，最新值 1,450,327,216。榜单显示 7 天变化，[趋势页](verification/0.1.1/now-plot.png)显示相对 11 月 26 日的变化。 |
+| [Music 排行](verification/0.1.1/music.png) → [个人趋势](verification/0.1.1/trend.png) | 2026-12-24，73 / 76 个频道入榜 | 月听众 976,173，较 11 月 24 日增加 159,630。11 条观测与升级前一致。 |
+
+[首发版歌曲行](verification/0.1.1/before-songs.png)在「309.15」后断行，末尾的「万」单独一行。[新版歌曲行](verification/0.1.1/songs.png)把「309.15 万次」与「166.54 万次」分别放在完整一行。UI Automator 从前两行分别读到了分类、日期、播放次数和「查看播放选项」，并在本地关注按钮上读到了「取消关注」。从首行展开[官方播放选项](verification/0.1.1/options.png)，收起到[选曲栏](verification/0.1.1/mini.png)，再关闭选曲。测试后撤销了本轮新增的本地关注。
+
+[系统字号 1.6 倍](verification/0.1.1/large.png)时，日期、回放操作、覆盖人数和筛选条件均可见。[滚动到榜单行](verification/0.1.1/large-list.png)后，每月听众数移到艺人名下方。UI Automator 记录第一行的读屏文本为「第1名，星街すいせい，每月听众976,173，30天变化+159,630」。上一期、回放、时间范围及排序按钮的可点击区域高度均为 72 像素，即 48 dp。结束后将系统字号恢复为 1.0。
+
+升级测试的公开观测缓存由本项目的 Rust 工具在云端主机采集，已存在于专用模拟器上。公开网络回归独立运行，确认 73 条听众序列和 219 条艺人索引，星街すいせい的 46 支原创 MV 合计 603,488,037 次播放。应用不内置测试榜单或媒体。此次新 APK 的运行验证限于上述 Android 8.0 模拟器。下文的 Android 9、15、ARM64 转译与其他调试版测试保留原始版本信息。实体 ARM64 手机、个人 Holodex 授权、所有来源在设备端直接联网刷新及实际媒体播放仍未覆盖。
+
+### 复核安装包
+
+在两个已下载的不同版本 APK 所在目录中运行。先对比两个证书 SHA-256，并检查文件摘要。以下安装命令只用于专用测试设备。已从本仓库下载首发版的用户可以直接安装新版。
+
+```bash
+old=VTuber-Now-Music-0.1.0-preview.apk
+new=VTuber-Now-Music-0.1.1-preview.apk
+for file in "$old" "$new"; do
+  apksigner verify --verbose --print-certs "$file"
+  zipalign -c -P 16 4 "$file"
+done
+awk -v file="$new" '$2==file' SHA256SUMS | sha256sum --check -
+adb install -r "$old"
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n dev.roy.vtuber/.MainActivity
+adb install -r "$new"
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n dev.roy.vtuber/.MainActivity
+adb shell dumpsys package dev.roy.vtuber | grep -E 'versionCode=|versionName=|firstInstallTime=|lastUpdateTime='
+```
+
+**English.** Both public builds share the same Android Debug test certificate. We reinstalled the downloaded 0.1.0 APK on a dedicated Android 8.0 emulator and updated directly to 0.1.1. The first-install timestamp and app UID stayed the same. We verified both installed files against the original APKs and retained the existing public cache and the locally followed artist. The 16 KB alignment checks cover both ABIs. This update was run on x86_64. Older test results below are version-specific.
+
+---
+
+# Android 0.1.0-preview 验证记录（历史）
 
 本轮在 Linux x86_64 云端完成。系统没有 KVM，使用 Android SDK 官方模拟器和软件渲染。以下记录说明功能覆盖范围，不用于衡量手机帧率或启动速度。
 

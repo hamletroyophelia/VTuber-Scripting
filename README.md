@@ -4,7 +4,7 @@
 
 在 **Now** 里回放频道排行，点开艺人查看某一天的变化。在 **Music** 里跟踪每月听众、原创曲播放，按原创、翻唱或歌回找作品。
 
-[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | 功能 | iOS、iPadOS、macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
@@ -18,11 +18,11 @@
 <a id="android"></a>
 ## Android 预览版
 
-**[下载 APK · 0.1.0-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+**[下载 APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview)
 
-下载文件位于[本版标签的发布目录](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.0-preview/android/distribution)。GitHub 自动生成的归档中也含 APK。源代码和 30 张模拟器截图可单独下载。
+0.1.1 改进了 320 dp 窄屏和大字号下的榜单，歌曲行会把播放次数和单位放在一起。[首发版 0.1.0](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) 用户可直接覆盖安装，无需先卸载。
 
-主分支另有发布后完成的 [320 dp 窄屏和大字号修正](android/TESTING.md#compact)。要编译与上述 APK 对应的代码，请使用发布说明中的源码 ZIP。
+[独立源码 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [本版实拍 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-screenshots.zip) · [升级前后对比](android/verification/0.1.1/README.md) · [验签与测试](android/TESTING.md#preview-011)。GitHub 自动生成的标签归档还包含 [android/distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.1-preview/android/distribution) 下的安装包。
 
 Android 8.0 及以上，支持 `arm64-v8a` 与 `x86_64`。核对 SHA-256 后打开 APK 安装。包名为 `dev.roy.vtuber`。本次使用 Android Debug 测试证书，关闭了应用调试。签名不同的版本无法直接覆盖安装，卸载会清空本地历史。
 
@@ -31,7 +31,13 @@ Android 8.0 及以上，支持 `arm64-v8a` 与 `x86_64`。核对 SHA-256 后打�
 <a id="android-gallery"></a>
 ### Android 实拍
 
-Android 9 模拟器，x86_64，720 × 1560。以下为已安装预览版的原始截图。云端模拟器不能直连全部来源，实拍使用本项目 Rust 程序在云端采集并导入测试设备的真实公开缓存。统计日和实际覆盖人数见各图。安装包不含这些榜单，封面不可用时显示唱片图标。
+**0.1.1-preview** 在 Android 8.0 x86_64 模拟器上从首发版覆盖升级。窗口宽 320 dp，分辨率 480 × 960。截图中的公开数据由主机上的 Rust 客户端采集并保存在测试设备上，安装包不含榜单数据。
+
+| Now · 视频播放 | Music · 听众 | 歌曲与播放次数 | 1.6 倍字号 |
+|:---:|:---:|:---:|:---:|
+| <a href="android/verification/0.1.1/now.png"><img src="android/verification/0.1.1/now.png" alt="频道视频播放排行榜与日期" width="194"></a> | <a href="android/verification/0.1.1/music.png"><img src="android/verification/0.1.1/music.png" alt="每月听众榜与 30 天变化" width="194"></a> | <a href="android/verification/0.1.1/songs.png"><img src="android/verification/0.1.1/songs.png" alt="按歌曲分类查看播放次数" width="194"></a> | <a href="android/verification/0.1.1/large.png"><img src="android/verification/0.1.1/large.png" alt="放大字体后的日期和筛选器" width="194"></a> |
+
+**首发版 0.1.0-preview** 的以下截图来自 Android 9 x86_64 模拟器，分辨率 720 × 1560。模拟器无法直连全部来源，使用实采的公开缓存。封面不可用时显示唱片图标。
 
 | Now · 视频播放榜 | Now · 个人趋势 | Music · 听众榜 | Music · 个人趋势 |
 |:---:|:---:|:---:|:---:|
