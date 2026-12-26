@@ -438,7 +438,7 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
     </VStack>
   }
   function heading(text:string,action?:()=>void){
-    return <HStack padding={{horizontal:18,top:10}}><Text font={31} fontWeight="bold" fontDesign="rounded" lineLimit={1} minScaleFactor={.8}>{text}</Text><Spacer/>
+    return <HStack padding={{horizontal:18,top:10}} frame={{height:54}}><Text font={30} fontWeight="bold" fontDesign="rounded" lineLimit={1} minScaleFactor={.8}>{text}</Text><Spacer/>
       {action&&(busy?<ProgressView/>:<Icon name="arrow.clockwise" label="刷新" tap={action}/>)}
       {!Device.isMac&&<Icon name="xmark" label="关闭" tap={()=>dismiss()}/>}
     </HStack>
@@ -556,8 +556,8 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
     
     const cardHeight=Math.max(side,146)
     return <VStack spacing={21} alignment="leading">
-      <HStack spacing={5} padding={{horizontal:18,top:10}}>
-        <Text font={30} lineLimit={1} minScaleFactor={.8} fontWeight="bold">新发现</Text><Spacer/>
+      <HStack spacing={5} padding={{horizontal:18,top:10}} frame={{height:54}}>
+        <Text font={30} fontDesign="rounded" lineLimit={1} minScaleFactor={.8} fontWeight="bold">新发现</Text><Spacer/>
         <OrgMenu onChange={o=>{setOrg(o);setMetric("all");setQuery("");setScope(false);setSearchMode("全部");setBusy(false)}}/>
         <Menu buttonStyle="plain" accessibilityLabel="音乐选项" label={<Image systemName="ellipsis.circle" foregroundStyle={accent} font={21} frame={{width:44,height:44}} contentShape="rect"/>}>
           {music.access&&<Button title="最近更新" systemImage="clock" action={()=>music.push({kind:"lookup"})}/>}
@@ -855,6 +855,10 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
     <RoundedRectangle cornerRadius={0} fill={bg} ignoresSafeArea={{regions:"container"}}/>
   }>
     <ZStack alignment="bottom" frame={{width:w,height:h}} accessibilityHidden={music.active} allowsHitTesting={!music.active}>
+    {/* Fade only the tab surface. The mini player, dock and media stay mounted. */}
+    <ZStack alignment="top" frame={{width:w,height:h,alignment:"top"}}
+      animation={{animation:Animation.easeOut(.18),value:tab}}>
+    <ZStack key={"page-"+tab} transition={Transition.opacity()} alignment="top" frame={{width:w,height:h,alignment:"top"}}>
     {ranking&&<VStack key="artist-ranking" opacity={immersive||chartID?0:1} accessibilityHidden={immersive||!!chartID} allowsHitTesting={!immersive&&!chartID} spacing={12} frame={{width:w,height:h,alignment:"top"}}>
       {heading(tabs[tab],isHolo()?()=>void refresh():undefined)}
       <VStack spacing={10} padding={{horizontal:18,bottom:dockInset}}>
@@ -895,6 +899,8 @@ function App({width:windowWidth,height:h,top=0,bottom=0}:{width:number,height:nu
         {selected&&controls("square.and.arrow.up","分享",()=>{void ShareSheet.present([selected.url])},40,"rgba(255,255,255,0.88)")}
       </HStack>
     </VStack>}
+    </ZStack>
+    </ZStack>
     <RoundedRectangle cornerRadius={0} frame={{width:w,height:artistVisible&&!selected?dockInset:dockInset+32}}
       fill={{colors:["rgba(255,255,255,0)","rgba(255,255,255,0.82)",bg],startPoint:"top",endPoint:"bottom"}} allowsHitTesting={false}/>
     {!rail&&<MusicDock w={w} tab={tab} go={go}/>}

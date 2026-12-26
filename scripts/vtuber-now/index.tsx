@@ -196,7 +196,7 @@ function ChannelRanking({channels,changed,play,section}:{section:number,play:Ret
   </VStack>
 }
 
-function IdolsListPage({streams,changed,play}:{play:ReturnType<typeof useVideoSheet>["play"],streams:Stream[],changed:()=>void}) {
+function IdolsListPage({streams,changed,play,compact}:{compact:boolean,play:ReturnType<typeof useVideoSheet>["play"],streams:Stream[],changed:()=>void}) {
   const darkName=useColorScheme()==="dark"
   const [term,setTerm]=useState("")
   const [scope,setScope]=useState("全部")
@@ -224,20 +224,20 @@ function IdolsListPage({streams,changed,play}:{play:ReturnType<typeof useVideoSh
   },[streams,followed,channels])
   const q=term.trim().normalize("NFKC").toLowerCase()
   const shown=allProfiles.filter(({profile:p,alias,inactive})=>alias.includes(q)&&(scope==="全部"|| (scope==="关注"?followed.includes(p.name):scope==="已停更"?inactive:live.has(p.name))))
-  const header=<VStack spacing={14}>
-      <HStack><Text font={30} fontWeight="bold">成员</Text><Spacer/>
+  const header=<VStack spacing={compact?5:12}>
+      <HStack frame={{height:44}}><Text font={30} fontWeight="bold">成员</Text><Spacer/>
         <Text font={12} foregroundStyle="secondaryLabel">{allProfiles.length+" 位  ·  "+live.size+" 位直播中"}</Text>
       </HStack>
       <Switch labels={["名单","增长","直播排行"]} index={page} on={setPage} color="#057EB4"/>
   </VStack>
   // Give the active board the space left by the header and the safe-area dock.
   if(page!==0)return <VStack navigationTitle={Device.isMac?"VTuber Now":""} navigationBarTitleDisplayMode="inline"
-    spacing={10} padding={{horizontal:18,top:10,bottom:6}} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}>
+    spacing={10} padding={{horizontal:18,top:compact?4:10,bottom:6}} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}>
     {header}
     <ChannelRanking section={page-1} play={play} key={getOrg()} channels={channels} changed={changed}/>
   </VStack>
   return <ScrollView navigationTitle={Device.isMac?"VTuber Now":""} navigationBarTitleDisplayMode="inline">
-    <VStack spacing={14} padding={{horizontal:18,top:10,bottom:24}}>
+    <VStack spacing={14} padding={{horizontal:18,top:compact?4:10,bottom:24}}>
       {header}
       <HStack spacing={8} padding={11} background={palette.card} clipShape="capsule">
         <Image systemName="magnifyingglass" foregroundStyle="secondaryLabel"/>
@@ -467,7 +467,11 @@ function Main({compact,narrow,width:windowWidth=390,switchOrg}:{switchOrg?:(s:st
           <Dock width={Math.min(480,width-24)} compact={compact} tab={tab} select={i=>{if(i===tab)return;setTab(i);setQuery("");setSearching(false)}}/>
         </HStack>
       }}}>
-    <ZStack>
+    {/* A new tab owns a fresh scroll origin. Keep the dock and player out of its transition. */}
+    <ZStack alignment="top" frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}
+      animation={{animation:Animation.easeOut(.18),value:tab}}>
+    <VStack key={"page-"+tab} spacing={0} transition={Transition.opacity()}
+      frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}}>
     {hot?<VStack spacing={10} padding={{top:compact?4:10,bottom:6}} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"top"}} navigationTitle={Device.isMac?"VTuber Now":""} navigationBarTitleDisplayMode="inline">
       {header}
       <VStack padding={{horizontal:14}}><HotWorks play={viewer.play} query={query}/></VStack>
@@ -509,7 +513,8 @@ function Main({compact,narrow,width:windowWidth=390,switchOrg}:{switchOrg?:(s:st
         {followFeed&&<FollowUpdates key={scope+":"+followed.join("|")} names={followed} scope={scope} query={query} refresh={refreshID} play={viewer.play}/>}
         </VStack>}
       </VStack>
-    </ScrollView>:<IdolsListPage play={viewer.play} streams={streams} changed={changed}/>}
+    </ScrollView>:<IdolsListPage compact={compact} play={viewer.play} streams={streams} changed={changed}/>}
+    </VStack>
     </ZStack>
       </VStack>
     </ZStack>
