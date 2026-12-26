@@ -29,12 +29,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private fun trackInfo(t: Track, compactRow: Boolean = false) = listOfNotNull(
+private fun trackParts(t: Track, compactRow: Boolean = false) = listOfNotNull(
     categories[t.kind] ?: "歌曲",
     t.date?.replace("-", "."),
-    t.views?.let { compact(it) + if (compactRow) "" else " 次观看" },
+    t.views?.let { compact(it) + if (compactRow) "次" else " 次观看" },
     if (t.start > 0) timestamp(t.start) else null,
-).joinToString(if (compactRow) " · " else "  ·  ")
+)
+
+private fun trackInfo(t: Track) = trackParts(t).joinToString("  ·  ")
 
 @Composable
 private fun Cover(t: Track, modifier: Modifier) {
@@ -75,8 +77,15 @@ fun TrackRow(t: Track, artist: String? = null, pick: () -> Unit) {
                 val label = artist ?: t.credit.takeIf { it.isNotBlank() }
                 if (label != null) Text(label, color = muted, fontSize = 12.sp, lineHeight = 17.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(trackInfo(t, true), fontSize = 12.sp, lineHeight = 17.sp, color = muted,
-                    modifier = Modifier.clearAndSetSemantics { contentDescription = trackInfo(t) })
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = trackInfo(t) },
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // Wrap at a field boundary so the unit stays with the view count.
+                    for (field in trackParts(t, compactRow = true)) {
+                        Text(field, fontSize = 12.sp, lineHeight = 17.sp, color = muted)
+                    }
+                }
             }
             Glyph("play", Modifier.size(21.dp).semantics { contentDescription = "查看播放选项" }, accent)
         }

@@ -52,20 +52,23 @@ fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit) {
         item(key = "period") {
             Column(side) {
                 RaceControls(ui, send, activity)
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(if (ui.busy) "更新 " + ui.done + " / " + ui.total else "入榜 " + ui.ranked + " / " + ui.roster,
-                        Modifier.weight(1f), color = muted, fontWeight = FontWeight.Medium, fontSize = 13.sp, maxLines = 2)
-                    if (!activity) {
-                        SmallMenu(if (ui.all) "全部日期" else "近 30 天",
-                            listOf("month" to "近 30 天", "all" to "全部日期"),
-                            if (ui.all) "all" else "month") { if (ui.all != (it == "all")) send("range") }
-                    }
-                    val selected = if (activity || ui.growth) ui.period.toString() else "total"
-                    val options = if (activity) listOf("7" to "近 7 天", "30" to "近 30 天")
-                        else if (ui.tab == "music") listOf("total" to "总量", "30" to "30 天增量")
-                        else listOf("total" to "总量", "7" to "7 天增量", "30" to "30 天增量")
-                    SmallMenu(options.first { it.first == selected }.second, options, selected) {
-                        if (activity) send("period", it.toInt()) else send("sort", it)
+                        Modifier.align(Alignment.CenterVertically).padding(vertical = 4.dp),
+                        color = muted, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!activity) {
+                            SmallMenu(if (ui.all) "全部日期" else "近 30 天",
+                                listOf("month" to "近 30 天", "all" to "全部日期"),
+                                if (ui.all) "all" else "month") { if (ui.all != (it == "all")) send("range") }
+                        }
+                        val selected = if (activity || ui.growth) ui.period.toString() else "total"
+                        val options = if (activity) listOf("7" to "近 7 天", "30" to "近 30 天")
+                            else if (ui.tab == "music") listOf("total" to "总量", "30" to "30 天增量")
+                            else listOf("total" to "总量", "7" to "7 天增量", "30" to "30 天增量")
+                        SmallMenu(options.first { it.first == selected }.second, options, selected) {
+                            if (activity) send("period", it.toInt()) else send("sort", it)
+                        }
                     }
                 }
                 Notice(ui, send)

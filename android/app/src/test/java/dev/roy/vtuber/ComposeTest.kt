@@ -87,6 +87,30 @@ class ComposeTest {
         assertEquals(listOf("toggle" to null, "step" to 1), commands)
     }
 
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun largeFiltersKeepCoverageAndBothMenusReadable() {
+        show(board.copy(tab = "music", metric = "listeners", ranked = 51, roster = 79,
+            growth = true, period = 30, all = true), 1.6f)
+        assertIntactLine(rule.onNodeWithText("入榜 51 / 79").performScrollTo())
+        assertIntactLine(rule.onNodeWithText("全部日期").performScrollTo())
+        assertIntactLine(rule.onNodeWithText("30 天增量").performScrollTo())
+        rule.onNodeWithText("全部日期").performClick()
+        rule.onNodeWithText("近 30 天").performClick()
+        assertEquals("range", commands.single().first)
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun narrowTrackMovesDateAndViewCountAsWholeFields() {
+        val song = Track(video = "fixture", title = "测试作品", start = 83,
+            date = "2026-02-10", kind = "cover", views = 3289500)
+        show(board.copy(detail = detail.copy(panel = "songs", songs = listOf(song), pages = 1, count = 1)), 1.6f)
+        val row = rule.onNodeWithTag("track-fixture-83").performScrollTo()
+        row.assert(hasContentDescription("328.95 万 次观看", substring = true))
+        for (field in listOf("2026.02.10", "328.95 万次")) {
+            assertIntactLine(rule.onNodeWithText(field, useUnmergedTree = true).performScrollTo())
+        }
+    }
+
     @Test fun growthAndMetricButtons() {
         show(board.copy(tab = "music", metric = "listeners", period = 30))
         rule.onNodeWithTag("choice-originals").performClick()

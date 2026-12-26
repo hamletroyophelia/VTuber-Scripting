@@ -34,6 +34,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -208,7 +210,10 @@ fun Selector(options: List<Pair<String, String>>, selected: String, modifier: Mo
                 contentColor = if (on) accent else muted,
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 3.dp, vertical = 5.dp)) {
-                    Text(name, fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 2)
+                    Text(name, fontSize = 14.sp, lineHeight = 18.sp,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                        style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
+                        textAlign = TextAlign.Center)
                 }
             }
         }
