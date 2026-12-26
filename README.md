@@ -18,7 +18,9 @@
 <a id="android"></a>
 ## Android 预览版
 
-**[下载 APK · 0.1.0-preview](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+**[下载 APK · 0.1.0-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+
+下载文件位于[本版标签的发布目录](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.0-preview/android/distribution)。GitHub 自动生成的归档中也含 APK。源代码和 30 张模拟器截图可单独下载。
 
 Android 8.0 及以上，支持 `arm64-v8a` 与 `x86_64`。核对 SHA-256 后打开 APK 安装。包名为 `dev.roy.vtuber`。本次使用 Android Debug 测试证书，关闭了应用调试。签名不同的版本无法直接覆盖安装，卸载会清空本地历史。
 

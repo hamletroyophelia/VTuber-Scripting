@@ -18,7 +18,9 @@ Replay channel rankings in **Now** and open an artist’s trend at a specific da
 <a id="android"></a>
 ## Android preview
 
-**[Download APK · 0.1.0-preview](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+**[Download APK · 0.1.0-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+
+The [tagged distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.0-preview/android/distribution) contains the APK and checksums. The automatic GitHub archives also include the APK. The clean source archive and 30 emulator screenshots are available separately.
 
 Requires Android 8.0 or newer on `arm64-v8a` or `x86_64`. Verify the SHA-256 checksum, then open the APK in the system installer. The preview uses Simplified Chinese UI and keeps original artist and song names. Package `dev.roy.vtuber` is signed with an Android Debug test certificate and has debugging disabled. An APK signed with another key cannot update it in place. Uninstalling erases local history.
 

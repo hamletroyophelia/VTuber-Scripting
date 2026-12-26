@@ -6,7 +6,7 @@
 
 ## 安装与操作
 
-1. 从[Android 预览版](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)下载 APK 和 `SHA256SUMS`，核对哈希。要求 Android 8.0 及以上，设备支持 `arm64-v8a` 或 `x86_64`。可直接用系统安装器打开，或运行 `adb install -r VTuber-Now-Music-0.1.0-preview.apk`。
+1. 从[Android 预览版](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)顶部的下载区获取 APK 和 `SHA256SUMS`，核对哈希。发布文件位于[该版本标签的 android/distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.0-preview/android/distribution)，只打算编译的开发者请选 Source ZIP。要求 Android 8.0 及以上，设备支持 `arm64-v8a` 或 `x86_64`。可直接用系统安装器打开，或运行 `adb install -r VTuber-Now-Music-0.1.0-preview.apk`。
 2. 打开 Now 看订阅数，切换到视频播放。点日期区的播放键回放排行，左右滑动、拖动滑块或点方向键逐期查看。选择「总量」旁的菜单切换 7 天或 30 天增量。首次更新会逐个请求频道，可以停止，已完成的记录会保留。
 3. 点榜单行，查看对应艺人在该日之前的观测。拖动曲线或点左右键查看数值，在「总量」与「较首日增减」间切换。也可以在同一页切换频道和音乐指标。点返回保留原来的日期、筛选和列表位置。
 4. 切到 Music，打开艺人后选「歌曲」。可筛选原创、翻唱、歌回、全部。每页 3 条。选择作品会打开播放选项，可以收起为底栏、换曲或关闭。只有点击官方入口才会打开外部应用或浏览器。播放、全屏、可用曲目、起播时间及地区限制由平台决定。底栏只记录选曲，不显示未经确认的播放状态。
