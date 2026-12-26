@@ -92,14 +92,19 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
     private val root = application.filesDir.absolutePath
 
     init {
-        viewModelScope.launch(Dispatchers.Default) {
+        // Resume on Android's main dispatcher before publishing. This keeps a
+        // late result from racing view teardown, including in Compose tests
+        // where an unconfined collector can resume on the emitting thread.
+        viewModelScope.launch {
             for (intent in commands) {
-                state.value = try {
-                    snapshotJson.decodeFromString<Ui>(NativeBridge.dispatch(root, intent))
-                } catch (_: Exception) {
-                    Ui(fatal = true, message = "无法读取本地数据，请重新打开应用")
-                } catch (_: UnsatisfiedLinkError) {
-                    Ui(fatal = true, message = "此安装包缺少适合当前设备的 Rust 组件")
+                state.value = withContext(Dispatchers.Default) {
+                    try {
+                        snapshotJson.decodeFromString<Ui>(NativeBridge.dispatch(root, intent))
+                    } catch (_: Exception) {
+                        Ui(fatal = true, message = "无法读取本地数据，请重新打开应用")
+                    } catch (_: UnsatisfiedLinkError) {
+                        Ui(fatal = true, message = "此安装包缺少适合当前设备的 Rust 组件")
+                    }
                 }
             }
         }
