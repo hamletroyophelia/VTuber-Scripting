@@ -227,11 +227,15 @@ private fun Header(ui: Ui, send: Send, searching: Boolean, back: () -> Unit, sou
             BrandMark()
             Spacer(Modifier.width(9.dp))
             val name = when (ui.tab) { "now" -> "Now"; "music" -> "Music"; "library" -> "艺人"; else -> "直播日程" }
-            Column(Modifier.weight(1f)) {
-                Text(if (ui.tab in setOf("now", "music")) "VTuber $name" else name,
-                    fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.65).sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                Text(ui.groups.getOrNull(ui.org).orEmpty(), color = muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val showBrand = (ui.tab == "now" || ui.tab == "music") &&
+                    maxWidth >= 134.dp * LocalDensity.current.fontScale
+                Column {
+                    Text(if (showBrand) "VTuber $name" else name,
+                        fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.65).sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                    Text(ui.groups.getOrNull(ui.org).orEmpty(), color = muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+                }
             }
             if (ui.tab != "live") ActionIcon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search,
                 if (searching) "退出搜索" else "搜索艺人", action = search)

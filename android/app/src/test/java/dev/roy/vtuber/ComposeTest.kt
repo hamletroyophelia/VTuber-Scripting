@@ -7,9 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.robolectric.Shadows.shadowOf
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import org.junit.Assert.*
 import org.junit.Rule
@@ -49,6 +51,40 @@ class ComposeTest {
         rule.onNodeWithContentDescription("上一期").performClick()
         rule.onNodeWithTag("nav-music").performClick()
         assertEquals(listOf("artist" to "fixture", "toggle" to null, "step" to -1, "tab" to "music"), commands)
+    }
+
+    private fun assertIntactLine(node: SemanticsNodeInteraction) {
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.assertIsDisplayed().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val text = layouts.single()
+        val label = text.layoutInput.text.text
+        assertEquals(label, 1, text.lineCount)
+        // The semantics paragraph can span the entire constraint (e.g. 172 px)
+        // while Text wraps its 135 px line in 137 px. Check the rendered line itself.
+        assertFalse(label, text.isLineEllipsized(0) || text.didOverflowHeight)
+        assertEquals(label, label.length, text.getLineEnd(0, visibleEnd = true))
+        assertTrue(label, text.getLineLeft(0) >= -0.5f && text.getLineRight(0) <= text.size.width + 0.5f)
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun narrowMusicBoardFitsTitlePeriodAndDate() {
+        show(board.copy(tab = "music", metric = "listeners", index = 2, period = 30))
+        assertIntactLine(rule.onNodeWithText("30 天变化", substring = true))
+        assertIntactLine(rule.onNodeWithTag("board-day"))
+        assertIntactLine(rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
+        rule.onNodeWithTag("race").performClick()
+        assertEquals("toggle", commands.single().first)
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun narrowBoardWithLargeTypeKeepsDateAndPlaybackUsable() {
+        show(board.copy(playing = true), 1.6f)
+        assertIntactLine(rule.onNodeWithText("7 天变化", substring = true))
+        assertIntactLine(rule.onNodeWithTag("board-day"))
+        assertIntactLine(rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
+        rule.onNodeWithContentDescription("暂停排行回放").performClick()
+        rule.onNodeWithContentDescription("下一期").performClick()
+        assertEquals(listOf("toggle" to null, "step" to 1), commands)
     }
 
     @Test fun growthAndMetricButtons() {

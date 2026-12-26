@@ -135,7 +135,7 @@ private fun RaceControls(ui: Ui, send: Send, activity: Boolean) {
                 }
             }
             Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = if (hasDays) 2.dp else 12.dp)) {
-                Row(Modifier.fillMaxWidth().pointerInput(hasDays) {
+                BoxWithConstraints(Modifier.fillMaxWidth().pointerInput(hasDays) {
                     if (hasDays) {
                         var dx = 0f
                         detectHorizontalDragGestures(
@@ -143,32 +143,20 @@ private fun RaceControls(ui: Ui, send: Send, activity: Boolean) {
                             onDragEnd = { if (dx.absoluteValue > swipe) send("step", if (dx < 0) 1 else -1) },
                         ) { _, amount -> dx += amount }
                     }
-                }, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).padding(start = 5.dp)) {
-                        val status = when {
-                            activity -> "统计截止日"
-                            ui.playing -> "正在回放"
-                            ui.day == null -> "动态排行"
-                            ui.index + 1 == ui.days -> "最新记录"
-                            else -> "历史记录"
+                }) {
+                    // Keep three 48 dp targets. Give the date its own row at large font scales.
+                    val scale = LocalDensity.current.fontScale
+                    val dateWidth = maxWidth - 5.dp
+                    val space = if (activity) dateWidth else dateWidth - 48.dp * 3
+                    if (!activity && space < 110.dp * scale) {
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            RaceDate(ui, activity, compact = dateWidth < 148.dp * scale)
+                            Row { RaceButtons(ui, send, bg) }
                         }
-                        val change = if (!activity && !ui.growth && ui.rows.any { it.change != null }) "   ·   " + ui.period + " 天变化" else ""
-                        Text(status + change,
-                            fontSize = 12.sp, color = Color.White.copy(alpha = .9f), fontWeight = FontWeight.SemiBold)
-                        Text(ui.day?.replace('-', '.') ?: "—", color = Color.White, fontSize = if (LocalDensity.current.fontScale > 1.4f) 15.sp else 22.sp,
-                            fontWeight = FontWeight.Bold, letterSpacing = .3.sp, maxLines = 2,
-                            modifier = Modifier.testTag("board-day"))
-                    }
-                    if (!activity) {
-                        ActionIcon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "上一期", ui.index > 0, Color.White) { send("step", -1) }
-                        FilledIconButton(onClick = { send("toggle") }, enabled = ui.playable,
-                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = bg,
-                                disabledContainerColor = Color.White.copy(.24f), disabledContentColor = Color.White.copy(.75f)),
-                            modifier = Modifier.size(48.dp).testTag("race").semantics {
-                                contentDescription = if (ui.playing) "暂停排行回放" else "播放排行变化"
-                            }) { Glyph(if (ui.playing) "pause" else "play") }
-                        ActionIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "下一期", ui.index + 1 < ui.days, Color.White) {
-                            send("step", 1)
+                    } else {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            RaceDate(ui, activity, compact = space < 148.dp * scale, modifier = Modifier.weight(1f))
+                            if (!activity) RaceButtons(ui, send, bg)
                         }
                     }
                 }
@@ -202,6 +190,40 @@ private fun RaceControls(ui: Ui, send: Send, activity: Boolean) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RaceDate(ui: Ui, activity: Boolean, compact: Boolean, modifier: Modifier = Modifier) {
+    val status = when {
+        activity -> "统计截止日"
+        ui.playing -> if (compact) "回放中" else "正在回放"
+        ui.day == null -> "动态排行"
+        ui.index + 1 == ui.days -> if (compact) "最新" else "最新记录"
+        else -> if (compact) "历史" else "历史记录"
+    }
+    val showChange = !activity && !ui.growth && ui.rows.any { it.change != null }
+    val caption = if (showChange) "$status · ${ui.period} 天变化" else status
+    Column(modifier.padding(start = 5.dp)) {
+        Text(caption, fontSize = 12.sp, lineHeight = 18.sp,
+            color = Color.White.copy(alpha = .9f), fontWeight = FontWeight.SemiBold)
+        Text(ui.day?.replace('-', '.') ?: "—", color = Color.White, fontSize = if (compact) 19.sp else 22.sp,
+            lineHeight = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = .3.sp,
+            modifier = Modifier.testTag("board-day"))
+    }
+}
+
+@Composable
+private fun RaceButtons(ui: Ui, send: Send, bg: Color) {
+    ActionIcon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "上一期", ui.index > 0, Color.White) { send("step", -1) }
+    FilledIconButton(onClick = { send("toggle") }, enabled = ui.playable,
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = bg,
+            disabledContainerColor = Color.White.copy(.24f), disabledContentColor = Color.White.copy(.75f)),
+        modifier = Modifier.size(48.dp).testTag("race").semantics {
+            contentDescription = if (ui.playing) "暂停排行回放" else "播放排行变化"
+        }) { Glyph(if (ui.playing) "pause" else "play") }
+    ActionIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "下一期", ui.index + 1 < ui.days, Color.White) {
+        send("step", 1)
     }
 }
 
