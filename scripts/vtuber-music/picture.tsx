@@ -107,8 +107,20 @@ async function download(id:string,url:string,listeners:Set<()=>boolean>){
     else active--
   }
 }
+function allowedImage(url:string){
+  if(!/^https:\/\/(?:i\d?\.ytimg\.com|(?:[\w-]+\.)*holodex\.net|[\w.-]+\.mzstatic\.com|i\.scdn\.co|[\w-]+\.spotifycdn\.com|yt3\.(?:ggpht\.com|googleusercontent\.com)|hololive\.hololivepro\.com|schedule\.hololive\.tv)\//i.test(url))return false
+  return true
+}
+
+// Widget timelines cannot rely on a mounted view completing a network request.
+export async function widgetImage(url:string){
+  if(!allowedImage(url))return null
+  const image=await UIImage.fromURL(url)
+  if(!image)return null
+  try{return image.preparingThumbnail({width:224,height:224})||image}catch{return image}
+}
 export async function picture(url:string,show:(image:UIImage)=>void,alive:()=>boolean,priority=false){
-  if(!/^https:\/\/(?:i\d?\.ytimg\.com|(?:[\w-]+\.)*holodex\.net|[\w.-]+\.mzstatic\.com|i\.scdn\.co|[\w-]+\.spotifycdn\.com|yt3\.(?:ggpht\.com|googleusercontent\.com)|hololive\.hololivepro\.com|schedule\.hololive\.tv)\//i.test(url))return null
+  if(!allowedImage(url))return null
   if(!alive())return null
   const cached=recent(url)
   if(cached)return cached
@@ -170,6 +182,23 @@ export function widgetReader(){
     try{return bytes?UIImage.fromBase64String(bytes):null}catch{return null}
   }
 }
+function tile(src:string,image:UIImage):Tile|undefined{
+  try{
+    const data=image.toJPEGData(.78)
+    if(data&&data.length>0&&data.length<=40000)
+      return {id:cacheID(src),at:Date.now(),jpeg:data.toBase64String()}
+  }catch{/* A non-encodable image is still usable in this timeline. */}
+}
+function storeTiles(added:Tile[]){
+  if(!added.length)return false
+  const merged=[...added,...tiles().filter(t=>!added.some(a=>a.id===t.id))]
+  return Storage.set(tileKey,merged.slice(0,16),tileOptions)!==false
+}
+export function saveWidgetImages(fresh:Map<string,UIImage>){
+  try{
+    storeTiles(Array.from(fresh,([src,image])=>tile(src,image)).filter((t):t is Tile=>!!t))
+  }catch{/* Storage limits must not prevent presentation. */}
+}
 export async function warmWidget(urls:string[],alive:()=>boolean){
   const previous=tiles()
   const wanted=[...new Set(urls.filter(Boolean))].slice(0,10)
@@ -180,12 +209,10 @@ export async function warmWidget(urls:string[],alive:()=>boolean){
       const image=await picture(src,()=>{},alive)
       if(!image||!alive())return
       const thumb=image.preparingThumbnail({width:224,height:224})||image
-      const data=thumb.toJPEGData(.78)
-      if(data&&data.length>0&&data.length<=40000)return {id,at:Date.now(),jpeg:data.toBase64String()}
+      return tile(src,thumb)
     }catch{/* Retain the last good thumbnails. */}
   }))
   const added=fresh.filter((t):t is Tile=>!!t)
   if(!alive()||!added.length)return false
-  const merged=[...added,...tiles().filter(t=>!added.some(a=>a.id===t.id))]
-  return Storage.set(tileKey,merged.slice(0,16),tileOptions)!==false
+  return storeTiles(added)
 }

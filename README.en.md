@@ -39,6 +39,15 @@ These Scripting for Mac previews show Members and Discover with sample data.
 [![VTuber Now](docs/mac/now.jpg)](docs/mac/now.jpg)
 [![VTuber Music](docs/mac/music.jpg)](docs/mac/music.jpg)
 
+## Home Screen widgets
+
+Now prioritizes member portraits and Music prioritizes cover art. Both widgets read local thumbnails first and use [Scripting UIImage](https://scriptingapp.github.io/guide/Utilities/UIImage) to retrieve and cache missing images. These layout previews use sample data in Scripting for Mac.
+
+<p align="center">
+  <a href="docs/widgets/now.jpg"><img src="docs/widgets/now.jpg" alt="VTuber Now" width="46%"></a>
+  <a href="docs/widgets/music.jpg"><img src="docs/widgets/music.jpg" alt="VTuber Music" width="46%"></a>
+</p>
+
 <a id="now-gallery"></a>
 ## VTuber Now Screenshots
 

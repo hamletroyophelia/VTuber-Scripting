@@ -29,18 +29,18 @@ for(const k of ['Now','Music']){
      }
    }
  })
- async function run(family,store,clear=false,dark=false,picture=async()=>null,widgetReader){
+ async function run(family,store,clear=false,dark=false,picture=async()=>null,widgetReader,saveWidgetImages=()=>{}){
    const nodes=[],output=[]
    const react={createElement:(tag,props,...kids)=>{
     if(typeof tag==='function')return tag(props)
     const node={tag,props:props||{},kids};nodes.push(node);return node
    }}
    const Widget={family,displaySize:{height:150},isBlurMode:clear,present:(v,o)=>output.push([v,o])}
-   const bindings={'./typography':typography,'./oshi':oshi,'./picture':{picture,widgetReader},scripting:{Widget,Link:'Link',Script:{createRunURLScheme:(name,q)=>q||'app'},useColorScheme:()=>dark?'dark':'light'},
+   const bindings={'./typography':typography,'./oshi':oshi,'./picture':{widgetImage:picture,widgetReader:widgetReader||(()=>()=>null),saveWidgetImages},scripting:{Widget,Link:'Link',Script:{createRunURLScheme:(name,q)=>q||'app'},useColorScheme:()=>dark?'dark':'light'},
     './org':{orgKey:v=>v,getOrg:()=> 'Hololive',orgLabel:o=>o},'./data':{loadFollowed:()=>['B'],matchFollowed:v=>v},
     './feed':{updateWidgetFeed:async()=>{}},'./musicModel':model}
-   Function('exports','require','React','Storage',code)({},k=>bindings[k],react,{get:k=>store[k]})
-   await new Promise(done=>setImmediate(done))
+   Function('exports','require','React','Storage','setTimeout',code)({},k=>bindings[k],react,{get:k=>store[k]},fn=>setImmediate(fn))
+   for(let i=0;i<6&&!output.length;i++)await new Promise(done=>setImmediate(done))
    assert.equal(output.length,1)
    return {nodes,root:output[0][0],links:nodes.filter(x=>x.tag==='Link').map(x=>x.props.url),mode:output[0][1].policy}
  }
@@ -68,6 +68,38 @@ for(const k of ['Now','Music']){
    let count=0
    await run('accessoryCircular',data,false,false,async()=>{count++;return hit})
    assert.equal(count,0)
+ })
+ test(k+' cold widget uses native thumbnails and can reopen offline',async()=>{
+   const cache=new Map(),calls=[]
+   const storage={get:key=>cache.get(key),set:(key,v)=>cache.set(key,v)}
+   const thumb={toJPEGData:()=>({length:7,toBase64String:()=>'encoded'})}
+   const lib={}
+   const native={fromURL:async url=>{
+     calls.push(url)
+     return {preparingThumbnail:size=>size.width===224?thumb:null}
+   },fromBase64String:b=>b==='encoded'?thumb:null}
+   Function('exports','require','Storage','UIImage',compile('picture.tsx'))(lib,()=>({}),storage,native)
+   assert.equal(await lib.widgetImage('https://example.org/untrusted'),null)
+   const first=await run('systemLarge',data,false,false,lib.widgetImage,lib.widgetReader,lib.saveWidgetImages)
+   assert.equal(first.nodes.filter(n=>n.props.image===thumb).length,5)
+   assert.equal(calls.length,k==='Now'?5:1)
+   const second=await run('systemLarge',data,false,false,async()=>{calls.push('offline');return null},lib.widgetReader)
+   assert.equal(second.nodes.filter(n=>n.props.image===thumb).length,5)
+   assert.ok(!calls.includes('offline'))
+ })
+ test(k+' slow first host leaves time for alternate images',async()=>{
+   const image={width:64,height:64}
+   const result=await run('systemLarge',data,false,false,url=>
+     url.endsWith('/mqdefault.jpg')?Promise.resolve(image):new Promise(()=>{}))
+   assert.equal(result.nodes.filter(n=>n.props.image===image).length,5)
+ })
+ test(k+' failed main image falls back without hiding the row',async()=>{
+   const image={width:120,height:120}
+   const result=await run('systemLarge',data,false,false,async url=>{
+     if(url.endsWith('/mqdefault.jpg'))return image
+     throw Error('image unavailable')
+   })
+   assert.equal(result.nodes.filter(n=>n.props.image===image).length,5)
  })
  test(k+' image handoff from app to offline extension',async()=>{
    const shared=new Map()
