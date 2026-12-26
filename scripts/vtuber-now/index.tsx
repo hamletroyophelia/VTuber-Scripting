@@ -1,3 +1,4 @@
+import {DesktopSidebar,sidebarWidth} from "./desktop"
 import {softType,nameInk} from "./typography"
 import {Picture} from "./picture"
 import {useColorScheme,type VirtualNode} from "scripting"
@@ -346,7 +347,9 @@ export default function Home(){
   const [org,setOrg]=useState(getOrg())
   return playbackRoot(<GeometryReader>{proxy=><Main key={org} switchOrg={setOrg} width={proxy.size.width} compact={proxy.size.height<540} narrow={proxy.size.width<365}/>}</GeometryReader>)
 }
-function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,compact:boolean,narrow:boolean,width?:number}) {
+function Main({compact,narrow,width:windowWidth=390,switchOrg}:{switchOrg?:(s:string)=>void,compact:boolean,narrow:boolean,width?:number}) {
+  const rail=sidebarWidth(Device.isMac,windowWidth)
+  const width=windowWidth-rail
   const viewer=useVideoSheet()
   const {items,loading,error,updated,reload}=useFeed()
   const [selectedStream,selectStream]=useState(()=>{
@@ -423,7 +426,7 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
         </HStack>}
         <HStack spacing={4} padding={{horizontal:10}}>
           {tab ? <CategoryBar options={["全部","直播中","预告",...shelves]} filter={scope} setFilter={setScope} narrow/> :
-            <CategoryBar options={["全部","直播中","预告","热门",...shelves]} filter={filter} setFilter={setFilter} narrow={narrow} home/>}
+            rail?<Text font={20} fontWeight="bold">{filter==="全部"?"首页":filter}</Text>:<CategoryBar options={["全部","直播中","预告","热门",...shelves]} filter={filter} setFilter={setFilter} narrow={narrow} home/>}
           <Spacer/>
           {!tab&&!library&&!hot&&<Menu buttonStyle="plain" label={<Image systemName={topic==="全部"?"line.3.horizontal.decrease.circle":"line.3.horizontal.decrease.circle.fill"} font={18} foregroundStyle={topic==="全部"?"secondaryLabel":palette.blue} frame={{width:28,height:32}}/>}>
             {filter==="直播中"&&<Button title={audienceOrder?"改为关注优先":"按在线人数排序"} action={()=>orderLive(!audienceOrder)}/>}
@@ -438,10 +441,28 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
           </Button>}
         </HStack>
   </VStack>
-  return <NavigationStack>
+  const [routeKey,resetRoute]=useState(0)
+  function browse(next:number,category="全部"){
+    setTab(next);setSearching(false);setQuery("")
+    if(next===0){setFilter(category);setTopic("全部")}
+    if(next===1)setScope("全部")
+    resetRoute(n=>n+1)
+  }
+  const sidebar=rail>0&&<DesktopSidebar width={rail} section="浏览"
+    main={[
+      {name:"首页",icon:"house.fill",active:tab===0&&filter==="全部",action:()=>browse(0)},
+      {name:"关注",icon:"heart.fill",active:tab===1,count:followed.length,action:()=>browse(1)},
+      {name:"成员",icon:"person.2.fill",active:tab===2,action:()=>browse(2)}
+    ]}
+    more={["直播中","预告","热门",...shelves].map((name,i)=>({
+      name,icon:["dot.radiowaves.left.and.right","calendar","flame.fill","clock.arrow.circlepath","play.rectangle.fill","scissors"][i],
+      active:tab===0&&filter===name,action:()=>browse(0,name),
+      count:i<2?streams.filter(v=>v.isLive===(i===0)).length:undefined
+    }))}/>
+  const pane=<NavigationStack key={routeKey}>
     <ZStack sheet={selectedStream?detailSheet:viewer.sheet} toolbarVisibility={Device.isMac?undefined:{visibility:"hidden",bars:["navigationBar"]}}>
       {!Device.isMac && <RoundedRectangle cornerRadius={0} fill={palette.surface} ignoresSafeArea={{regions:"container"}}/>}
-      <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} background={palette.surface} safeAreaInset={{bottom:{spacing:0,content:
+      <VStack spacing={0} frame={{maxWidth:"infinity",maxHeight:"infinity"}} background={palette.surface} safeAreaInset={rail?undefined:{bottom:{spacing:0,content:
         <HStack spacing={8} padding={{horizontal:12,bottom:compact?5:8}}>
           <Dock width={Math.min(480,width-24)} compact={compact} tab={tab} select={i=>{if(i===tab)return;setTab(i);setQuery("");setSearching(false)}}/>
         </HStack>
@@ -493,10 +514,14 @@ function Main({compact,narrow,width=390,switchOrg}:{switchOrg?:(s:string)=>void,
       </VStack>
     </ZStack>
   </NavigationStack>
+  return Device.isMac?<HStack spacing={0}>
+    {sidebar}
+    <VStack key="detail" spacing={0} frame={{width,maxHeight:"infinity"}}>{pane}</VStack>
+  </HStack>:pane
 }
 async function run() {
   if (Device.isMac) {
-    await Navigation.present({element:<Home/>,width:428,height:792})
+    await Navigation.present({element:<Home/>,width:1060,height:760})
   } else {
     await Navigation.present({
       element:<Home/>,
