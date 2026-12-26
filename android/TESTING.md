@@ -111,9 +111,47 @@ adb -s "$serial" exec-out screencap -p > "$cache_dir/screen.png"
 
 `seed-emulator.py` 使用 `run-as`，仅能操作已安装可调试版本的专用模拟器。它会替换该测试环境的公开统计和图片缓存，不导入用户关注或密钥。采集器顺序请求并复用缓存。实时站点会变动，重新采集的数值不一定与这组截图一致。遇到限流请按网站要求等待。
 
+## 发布后复核
+
+从 [GitHub Release](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) 顶部的 APK 入口下载测试包。发布标签 `android-v0.1.0-preview` 指向 `94ceb26`，干净源码来自 [`91d8fbd`](https://github.com/hamletroyophelia/VTuber-Scripting/tree/91d8fbda3b6426a41f1816b7aaba5d6778f80aa5)。两次提交只相差 `android/distribution/` 下的五个文件。
+
+- Chrome 从公共发布页面下载的 APK 为 13,179,034 字节。它与版本标签下的 APK、发布前验过的 APK 以及设备回读的 `base.apk` 逐字节相同。证书和摘要见上表。
+- 逐项访问发布说明中的 18 个地址，检查图片原始字节、安装链接锚点以及下载完整性。另下载 GitHub 自动生成的两种标签归档，均含全部 30 张原图和五个发布文件。原有 Scripting 的 `main.zip` 链接有效，主分支不含 APK。
+- [单独下载的源码 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview-source.zip) 解压后有 242 个文件，逐一与发布源码提交比较。在新目录使用本地已缓存依赖构建，85 个 Gradle 任务全数执行。两份 APK 都通过签名和 16 KB 对齐检查。116 个条目的名称、顺序、数据与偏移均相同。签名块前后的文件内容分别逐字节相同，8,192 字节的签名块存在差异。
+- 在下载版源码上重跑 35 项 Rust 离线测试、1 项公开站点测试、62 项 TypeScript 与 Rust 对照、103 项 Scripting 回归和 16 项 Android 主机测试，全部通过。公开日程此时为 41 条。Lint 仍是 0 个错误和 2 个警告。
+- Android 9 从已发布的下载包覆盖安装后，通过启动器进入 Now，切换视频播放并打开艺人趋势。确认当前值与此前实拍一致。
+- 在 Android 8.0（API 26，`OSR1.180418.004`，x86_64，4 KB 页）重新使用 Chrome 下载的 APK，在 480 × 960、240 dpi 的模拟器验证最低支持版本。`pm path` 回读的文件与下载包一致。冷启动时没有导入缓存。无法连接公开站点时显示空榜，重试后进入加载状态，点停止后保留已核实的记录。UI Automator 在当前视口读到「无法连接数据源，请检查网络」与「重试」。错误栏重试按钮是 72 × 72 px（48 × 48 dp）。
+- 使用同签名调试版本导入同一批 154 个公开缓存文件后，重新安装并回读浏览器下载的预览版，哈希仍相同。Now 视频播放榜首的读屏描述包含「第1名，星街すいせい，视频播放1,450,327,216，7天变化−418,894,547」。打开两张榜的首行，分别看到频道播放量 1,450,327,216 与每月听众 976,173。
+
+### 最低支持版本的实拍
+
+此处的补充原图来自 320 dp 宽的 Android 8.0 模拟器，独立于首发版的 [30 张截图](screenshots/README.md)。
+
+| 首次启动无法联网 | 点击重试 | 停止更新后 |
+|:---:|:---:|:---:|
+| [<img src="verification/android8-offline.png" width="192" alt="连接失败，榜单为空">](verification/android8-offline.png) | [<img src="verification/android8-retrying.png" width="192" alt="重试，正在读取排行">](verification/android8-retrying.png) | [<img src="verification/android8-cancel.png" width="192" alt="手动停止，暂时无可用记录">](verification/android8-cancel.png) |
+
+| Now 视频播放 | Now 个人趋势 | Music 每月听众 | Music 个人趋势 |
+|:---:|:---:|:---:|:---:|
+| [<img src="verification/android8-now-rank.png" width="185" alt="频道播放排行">](verification/android8-now-rank.png) | [<img src="verification/android8-now-trend.png" width="185" alt="星街すいせい的频道播放">](verification/android8-now-trend.png) | [<img src="verification/android8-music-rank.png" width="185" alt="每月听众排行">](verification/android8-music-rank.png) | [<img src="verification/android8-music-trend.png" width="185" alt="星街すいせい的每月听众">](verification/android8-music-trend.png) |
+
+### 从终端核对下载
+
+在同一个空目录中执行。`SHA256SUMS` 包含四项。以下命令只下载并检查 APK。
+
+```bash
+base="https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution"
+apk="VTuber-Now-Music-0.1.0-preview.apk"
+curl --fail --location --output "$apk" "$base/$apk"
+curl --fail --location --output SHA256SUMS "$base/SHA256SUMS"
+awk -v file="$apk" '$2==file' SHA256SUMS | sha256sum --check -
+```
+
+macOS 可将最后的 `sha256sum --check -` 换成 `shasum -a 256 -c -`。校验值用于发现下载损坏，签名证书另用 `apksigner` 核对。
+
 ## 尚未覆盖
 
-- 尚未在实体 ARM64 手机或最低支持的 Android 8.0 上实测。模拟器采用 CPU 转译，Android 15 初次启动时系统组件曾出现无响应提示，不据此估计真实设备性能。
+- 尚未在实体 ARM64 手机上实测。模拟器采用 CPU 转译，Android 15 初次启动时系统组件曾出现无响应提示，不据此估计真实设备性能。
 - 没有个人 Holodex 密钥，未实测需要授权的额外组织、场次、时长和 Musicdex 接口。覆盖了离线解析、分页、失败与密钥隔离测试。公开元数据依赖来源的可用性和格式，未验证全部来源从 Android 终端端到端联网更新。
 - 官方播放入口的验证止于系统 Intent。未登录第三方服务、播放或下载媒体。图表无障碍操作有自动测试，仍需在实体设备上结合 TalkBack 和外接键盘进行人工评估。
 
