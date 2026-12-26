@@ -16,6 +16,7 @@ struct Input {
     period: u32,
     growth: bool,
     all: bool,
+    plot_end: Option<u64>,
 }
 #[derive(Deserialize)]
 struct Entry {
@@ -84,7 +85,8 @@ fn run(input: Input) -> Value {
     let plots = observations
         .iter()
         .map(|(_, series)| {
-            let trend = rank::trend(series, day(20071), input.all, true, None);
+            let end = day(input.plot_end.unwrap_or(20071));
+            let trend = rank::trend(series, end, input.all, true, None);
             trend
                 .points
                 .iter()

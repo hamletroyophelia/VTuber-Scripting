@@ -94,6 +94,44 @@ const credits = [
   [true,'C','Another'],[null,'D','A1'],[true,'E','Unknown'],[true,'E','A1 × Another'],
   [true,'F',''],[true,'G 歌ってみた','A1'],[true,'H','Defeat.'],[true,'I','feat. B'],
 ]
+// An optional second pass checks the exact observations used for emulator
+// captures. Only read the public series for known channel IDs, never user data.
+if (process.env.VTUBER_PUBLIC_CACHE) {
+  const org = path.join(process.env.VTUBER_PUBLIC_CACHE, 'v1', 'org-0')
+  const ids = fs.readFileSync(path.join(root,'android/core/data/hololive.tsv'), 'utf8').trim()
+    .split(/\r?\n/).slice(1).map(line => line.split('\t')[0])
+  const series = JSON.parse(fs.readFileSync(path.join(org,'audience.json'),'utf8')).items
+  const metrics = ['subs','views','listeners','followers','originals']
+  const byMetric = Object.fromEntries(metrics.map(m => [m,[]]))
+  for (const id of ids) {
+    assert.match(id, /^UC[a-zA-Z0-9_-]{22}$/)
+    const file = path.join(org,'channels',id+'.json')
+    const local = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file,'utf8')).series : {}
+    for (const key of metrics) {
+      const values = series[id]?.[key] ?? local[key] ?? {}
+      const points = [], monthly = []
+      for (const date of Object.keys(values).sort().slice(-62)) {
+        const day = Date.parse(date + 'T00:00:00Z')/86400000
+        assert.ok(Number.isSafeInteger(day))
+        const [value,report] = values[date]
+        points.push([day,value])
+        if (report != null) monthly.push([day,report])
+      }
+      byMetric[key].push({id,points,monthly})
+    }
+  }
+  for (const metric of metrics) {
+    const entries = byMetric[metric]
+    const plot_end = Math.max(...entries.flatMap(e => e.points.map(([d]) => d)))
+    // The basic cache example skips originals unless --include-originals is passed.
+    if (metric === 'originals' && !Number.isFinite(plot_end)) continue
+    assert.ok(Number.isFinite(plot_end), 'Missing public observations for ' + metric)
+    const periods = ['subs','views'].includes(metric) ? [7,30] : [30]
+    for (const period of periods) for (const growth of [false,true]) {
+      cases.push({metric,all:false,growth,period,entries,plot_end})
+    }
+  }
+}
 const fixtures = {cases,clock:at/1000,artist,streams,audience,pages,credits}
 const result = JSON.parse(execFileSync('cargo', ['run', '--quiet', '--locked', '--example', 'parity'], {
   input: JSON.stringify(fixtures), cwd: path.join(root, 'android/core'), maxBuffer: 16 * 1024 * 1024,
@@ -119,14 +157,15 @@ function compare(fixture) {
     automatic: plan.days.length > 1 ? plan.days.map(render) : [],
     plan: plan.days,
     plots: entries.map(e => {
-      const rows = ref.values(e, 20071, !all)
+      const rows = ref.values(e, fixture.plot_end ?? 20071, !all)
       return rows.map(([d, n]) => [d, n, n - rows[0][1]])
     }),
   }
 }
 cases.forEach((fixture, i) => {
   const {metric, all, growth, period} = fixture
-  test([i, metric, all ? 'all' : 'month', growth ? 'growth' : 'total', period].join(' '), () => {
+  const label = fixture.plot_end == null ? 'fixture' : 'public'
+  test([label, i, metric, all ? 'all' : 'month', growth ? 'growth' : 'total', period].join(' '), () => {
     assert.deepEqual(result.ranks[i], compare(fixture))
   })
 })
