@@ -1,3 +1,4 @@
+import {warmWidget} from "./picture"
 import {restoreOrg,readOrg,orgKey,getOrg,isHolo} from "./org"
 import {directory,preferred,refreshChannels} from "./people"
 import {dexKey,dex,livePath} from "./dexClient"
@@ -278,6 +279,20 @@ export function useFeed(monitor=false) {
   const [loading,setLoading]=useState(()=>!lastUpdate())
   const [error,setError]=useState("")
   const [updated,setUpdated]=useState(()=>lastUpdate())
+  useEffect(()=>{
+    if(monitor||!items.length)return
+    let active=true
+    const names=loadFollowed()
+    const rows=matchFollowed(items,names).filter(s=>s.isLive||!s.start||s.start>Date.now())
+      .sort((a,b)=>Number(b.isLive)-Number(a.isLive)||Number(names.includes(b.talent))-Number(names.includes(a.talent))||
+        (a.isLive?(b.viewers||0)-(a.viewers||0):(a.start||0)-(b.start||0))).slice(0,5)
+    const sources=rows.flatMap(s=>{
+      const id=s.channel?.match(/UC[\w-]{22}/)?.[0]||memberChannel(s.talent)?.id
+      return [s.avatar|| (id?"https://holodex.net/statics/channelImg/"+id+"/200.png":""),s.thumbnail]
+    })
+    void warmWidget(sources,()=>active).then(changed=>{if(active&&changed)Widget.reloadAll()}).catch(()=>{})
+    return ()=>{active=false}
+  },[items,monitor])
   const busy=useRef(false)
   const mounted=useRef(false)
   async function reload(force=true){

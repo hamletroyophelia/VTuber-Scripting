@@ -1,6 +1,6 @@
-import {picture} from "./picture"
+import {picture,widgetReader} from "./picture"
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack,useColorScheme} from "scripting"
-import {validCut,performanceCut,type SongCut} from "./musicModel"
+import {photo,validCut,performanceCut,type SongCut} from "./musicModel"
 
 const accent="#CE1032", tint="#FFE3EB", symbol="music.note"
 function savedTracks(key:string){
@@ -11,7 +11,7 @@ const history=savedTracks("dex_history_v1")
 const source=history.length?"history":"stars"
 const tracks=history.length?history:savedTracks("dex_stars_v1")
 const rows=tracks.slice(0,5).map(performanceCut).map(t=>({
-  title:t.title,subtitle:t.artist,art:t.art,alternate:"https://i.ytimg.com/vi/"+t.video+"/mqdefault.jpg",badge:t.unknownMode?"歌曲":t.mv?"MV":"歌回",
+  title:t.title,subtitle:t.artist,art:t.art,portrait:photo(t.channel),alternate:"https://i.ytimg.com/vi/"+t.video+"/mqdefault.jpg",badge:t.unknownMode?"歌曲":t.mv?"MV":"歌回",
   url:Script.createRunURLScheme(Script.name,{widgetSong:t.video+"@"+t.start,source})
 }))
 const label=history.length?"最近播放":"我的收藏"
@@ -19,7 +19,7 @@ const hint="打开探索音乐"
 const brand="VTuber Music"
 const family=Widget.family
 const small=family==="systemSmall",medium=family==="systemMedium"
-const count=small?1:medium?2:5
+const count=small?1:5
 const visible=rows.slice(0,count)
 const top=visible[0]
 const url=top?.url||Script.createRunURLScheme(Script.name)
@@ -28,8 +28,13 @@ async function prepareArtwork(){
   if(!visible.length||family.startsWith("accessory"))return
   let active=true
   let timer:ReturnType<typeof setTimeout>|undefined
+  const read=widgetReader?.()
   const jobs=visible.map(async(row,i)=>{
-    const sources=[row.art,row.alternate]
+    const sources=[row.art,row.alternate,row.portrait]
+    for(const src of sources){
+      const image=src&&read?.(src)
+      if(image){artwork.set(row.url,{image,src});return}
+    }
     for(const src of new Set(sources)){
       if(!active||!src)continue
       const save=(image:UIImage)=>{if(active)artwork.set(row.url,{image,src})}
@@ -93,6 +98,23 @@ function Content(){
       {detail(row)}
     </VStack>
   }
+  function collection(first:Row){
+    const size=compact?94:110
+    const tile=Math.min(43,Math.max(30,Math.floor(((Widget.displaySize?.width||330)-size-65)/4)))
+    return <HStack spacing={12} frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
+      <Link url={first.url}>{art(first,size)}</Link>
+      <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}>
+        <HStack spacing={4} foregroundStyle={ink} widgetAccentable>
+          <Image systemName="waveform" font={12}/>
+          <Text font={12} fontWeight="bold" lineLimit={1}>{label}</Text>
+        </HStack>
+        {detail(first)}
+        {visible.length>1&&<HStack spacing={6}>
+          {visible.slice(1).map(row=><Link key={row.url} url={row.url}>{art(row,tile)}</Link>)}
+        </HStack>}
+      </VStack>
+    </HStack>
+  }
   function entry(row:Row,i:number){
     const lead=(!medium&&i===0)||visible.length===1
     const size=lead?(medium?72:visible.length<4?88:58):medium?compact?36:42:43
@@ -112,7 +134,7 @@ function Content(){
     {!top?<VStack spacing={7} frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
       {fallback}<Text font={15} fontWeight="bold">{brand}</Text>
       <Text font={12} foregroundStyle={secondary}>{hint}</Text>
-    </VStack>:small?smallPanel(top):<VStack spacing={compact?3:5} alignment="leading" frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
+    </VStack>:small?smallPanel(top):medium?collection(top):<VStack spacing={compact?3:5} alignment="leading" frame={{maxWidth:"infinity",maxHeight:"infinity"}}>
       <HStack spacing={5} foregroundStyle={ink} widgetAccentable>
         <Image systemName={symbol} font={13}/>
         <Text font={13} fontWeight="bold" lineLimit={1}>{label}</Text>

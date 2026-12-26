@@ -1,7 +1,7 @@
-import {picture} from "./picture"
+import {picture,widgetReader} from "./picture"
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack,useColorScheme} from "scripting"
 import {getOrg,orgKey,orgLabel} from "./org"
-import {matchFollowed,loadFollowed} from "./data"
+import {matchFollowed,loadFollowed,memberChannel} from "./data"
 import {updateWidgetFeed} from "./feed"
 import type {Stream} from "./types"
 
@@ -25,13 +25,15 @@ const lineup=matchFollowed(Array.isArray(saved)?saved.filter(s=>s&&typeof s.tale
   .sort((a,b)=>Number(b.isLive)-Number(a.isLive)||Number(names.includes(b.talent))-Number(names.includes(a.talent))||
     (a.isLive?(b.viewers||0)-(a.viewers||0):(a.start||0)-(b.start||0)))
 const liveCount=lineup.filter(s=>s.isLive).length
-const rows=lineup.slice(0,5).map(s=>({
+const rows=lineup.slice(0,5).map(s=>{
+  const id=s.channel?.match(/UC[\w-]{22}/)?.[0]||memberChannel?.(s.talent)?.id
+  return {
     title:s.talent,subtitle:s.title||s.day||orgLabel(getOrg()),live:s.isLive,cover:s.thumbnail,art:s.avatar,
-    alternate:/^UC[\w-]{22}$/.test(s.channel||"")?"https://holodex.net/statics/channelImg/"+s.channel+"/200.png":"",
+    alternate:id?"https://holodex.net/statics/channelImg/"+id+"/200.png":"",
     badge:s.isLive?"直播中":s.start&&new Date(s.start).toDateString()!==new Date(time).toDateString()?
       (new Date(s.start).getMonth()+1)+"/"+new Date(s.start).getDate()+" "+s.time:s.time||"预告",
     url:Script.createRunURLScheme(Script.name,{widgetStream:s.id,org:getOrg()})
-  }))
+  }})
 const label=orgLabel(getOrg())
 const hint=stamp?"打开更新日程":"打开查看直播"
 const brand="VTuber Now"
@@ -46,8 +48,13 @@ async function prepareArtwork(){
   if(!visible.length||family.startsWith("accessory"))return
   let active=true
   let timer:ReturnType<typeof setTimeout>|undefined
+  const read=widgetReader?.()
   const jobs=visible.map(async(row,i)=>{
-    const sources=!small&&i===0&&(!medium||visible.length===1)?[row.cover,row.art,row.alternate]:[row.art,row.alternate,row.cover]
+    const sources=!small&&i===0?[row.cover,row.art,row.alternate]:[row.art,row.alternate,row.cover]
+    for(const src of sources){
+      const image=src&&read?.(src)
+      if(image){artwork.set(row.url,{image,src});return}
+    }
     for(const src of new Set(sources)){
       if(!active||!src)continue
       const save=(image:UIImage)=>{if(active)artwork.set(row.url,{image,src})}
@@ -118,9 +125,9 @@ function Content(){
     </VStack>
   }
   function entry(row:Row,i:number){
-    const lead=(!medium&&i===0)||visible.length===1
-    const wide=lead&&!!row.cover
-    const size=lead?(medium?52:visible.length<4?74:52):medium?compact?35:40:42
+    const lead=i===0
+    const wide=lead&&artwork.get(row.url)?.src===row.cover&&!!row.cover
+    const size=lead?(medium?compact?42:49:visible.length<4?74:52):medium?compact?35:40:42
     return <HStack spacing={10} frame={{maxWidth:"infinity",maxHeight:"infinity",alignment:"leading"}} contentShape="rect">
       {art(row,size,wide)}
       <VStack alignment="leading" spacing={3} frame={{maxWidth:"infinity",alignment:"leading"}}>
@@ -129,7 +136,7 @@ function Content(){
           <Spacer minLength={0}/>
           <VStack foregroundStyle={row.live?liveInk:ink} widgetAccentable>{status(row)}</VStack>
         </HStack>
-        {!!row.subtitle&&<Text font={12} lineLimit={lead?2:1} foregroundStyle={secondary} multilineTextAlignment="leading">{row.subtitle}</Text>}
+        {!!row.subtitle&&<Text font={12} lineLimit={lead&&!medium?2:1} foregroundStyle={secondary} multilineTextAlignment="leading">{row.subtitle}</Text>}
       </VStack>
     </HStack>
   }

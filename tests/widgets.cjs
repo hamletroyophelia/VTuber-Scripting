@@ -9,14 +9,14 @@ for(const k of ['Now','Music']){
  const compile=file=>ts.transpileModule(fs.readFileSync(path+'/'+file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText
  const code=compile('widget.tsx'),model={}
  if(k==='Music')Function('exports','require',compile('musicModel.ts'))(model,()=>({}))
- async function run(family,store,clear=false,dark=false,picture=async()=>null){
+ async function run(family,store,clear=false,dark=false,picture=async()=>null,widgetReader){
    const nodes=[],output=[]
    const react={createElement:(tag,props,...kids)=>{
     if(typeof tag==='function')return tag(props)
     const node={tag,props:props||{},kids};nodes.push(node);return node
    }}
    const Widget={family,displaySize:{height:150},isBlurMode:clear,present:(v,o)=>output.push([v,o])}
-   const bindings={'./picture':{picture},scripting:{Widget,Link:'Link',Script:{createRunURLScheme:(name,q)=>q||'app'},useColorScheme:()=>dark?'dark':'light'},
+   const bindings={'./picture':{picture,widgetReader},scripting:{Widget,Link:'Link',Script:{createRunURLScheme:(name,q)=>q||'app'},useColorScheme:()=>dark?'dark':'light'},
     './org':{orgKey:v=>v,getOrg:()=> 'Hololive',orgLabel:o=>o},'./data':{loadFollowed:()=>['B'],matchFollowed:v=>v},
     './feed':{updateWidgetFeed:async()=>{}},'./musicModel':model}
    Function('exports','require','React','Storage',code)({},k=>bindings[k],react,{get:k=>store[k]})
@@ -28,7 +28,7 @@ for(const k of ['Now','Music']){
  for(const family of types)test(k+' '+family+' links and empty state',async()=>{
    const {root,links,mode}=await run(family,data)
    assert.equal(mode,k==='Now'?'after':'atEnd')
-   assert.equal(links.length,family==='systemMedium'?2:family==='systemLarge'?5:0)
+   assert.equal(links.length,family==='systemMedium'?(k==='Now'?2:5):family==='systemLarge'?5:0)
    const first=root.props.widgetURL
    if(k==='Now')assert.equal(first.widgetStream,streams[1].id)
    else assert.equal(first.widgetSong,songs[0].video+'@0')
@@ -41,13 +41,32 @@ for(const k of ['Now','Music']){
    const hit={width:80,height:80}
    const r=await run('systemMedium',data,false,false,async()=>hit)
    assert.ok(r.root.props.padding>=12)
-   assert.equal(r.nodes.filter(n=>n.props.image===hit).length,2)
+   assert.equal(r.nodes.filter(n=>n.props.image===hit).length,k==="Now"?2:5)
    assert.ok(!r.nodes.some(n=>n.props.imageUrl))
    const offline=await run('systemSmall',data,false,false,async()=>{throw Error('offline')})
    assert.ok(offline.nodes.some(n=>n.props.systemName))
    let count=0
    await run('accessoryCircular',data,false,false,async()=>{count++;return hit})
    assert.equal(count,0)
+ })
+ test(k+' image handoff from app to offline extension',async()=>{
+   const shared=new Map()
+   const image={width:120,height:120,preparingThumbnail(){return this},toJPEGData:()=>({length:6,toBase64String:()=> 'sample'})}
+   function processView(){
+     const lib={},local=new Map()
+     const storage={keys:()=>[],get:(id,opts)=>(opts?.shared?shared:local).get(id),set:(id,v,opts)=>(opts?.shared?shared:local).set(id,v),setData:()=>{}}
+     const fetch=async()=>({ok:true,headers:{get:key=>key==='content-type'?'image/jpeg':'6'},data:async()=>({length:6})})
+     Function('exports','require','Storage','UIImage',compile('picture.tsx'))(lib,()=>({fetch}),storage,{fromData:()=>image,fromBase64String:b=>b==='sample'?image:null})
+     return lib
+   }
+   const app=processView(),urls=k==='Now'?streams.map(v=>v.avatar):['https://i.ytimg.com/vi/one_video01/mqdefault.jpg']
+   assert.equal(await app.warmWidget(urls,()=>true),true)
+   const ext=processView()
+   assert.equal(ext.widgetReader()('https://yt3.ggpht.com/unknown'),null)
+   let downloads=0
+   const out=await run('systemLarge',data,false,false,async()=>{downloads++;return null},ext.widgetReader)
+   assert.equal(downloads,0)
+   assert.equal(out.nodes.filter(n=>n.props.image===image).length,5)
  })
  test(k+' transparent background and dark palette',async()=>{
    assert.equal((await run('systemMedium',data,true)).root.props.widgetBackground,undefined)

@@ -1,4 +1,4 @@
-import {Picture} from "./picture"
+import {Picture,warmWidget,widgetReader} from "./picture"
 import {ChannelArt} from "./channelArt"
 import {memberTheme} from "./oshi"
 import {PlayerMotion} from "./playerMotion"
@@ -1248,6 +1248,22 @@ export function useMusicBrowser(options:Options){
     go(s=>s[s.length-1]===page?s.slice(0,-1):s)
   }
   const historyRef=useRef(history)
+  useEffect(()=>{
+    let active=true
+    const tracks=(history.length?history:songs).slice(0,5).map(performanceCut)
+    async function publish(){
+      const changed=await warmWidget(tracks.map(t=>t.art),()=>active)
+      if(!active)return
+      if(changed)Widget.reloadAll()
+      const read=widgetReader()
+      const missing=tracks.filter(t=>!read(t.art)).flatMap(t=>[
+        "https://i.ytimg.com/vi/"+t.video+"/mqdefault.jpg",photo(t.channel)
+      ])
+      if(missing.length&&await warmWidget(missing,()=>active)&&active)Widget.reloadAll()
+    }
+    void publish().catch(()=>{})
+    return ()=>{active=false}
+  },[history,songs])
   function remember(t:SongCut){
     const list=unique([t,...historyRef.current]).slice(0,100)
     historyRef.current=list

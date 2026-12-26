@@ -152,3 +152,40 @@ export function Picture({imageUrl,priority,placeholder,onError,...props}:Props){
   if(hit.image)return <Image {...props} image={hit.image}/>
   return <Image {...props} imageUrl={imageUrl} placeholder={placeholder} onError={onError}/>
 }
+
+// The extension can be offline when iOS requests a timeline. Publish only
+// bounded, decoded thumbnails, keyed by source rather than by list position.
+const tileKey="vt_now_thumbs_v1", tileOptions={shared:true}
+type Tile={id:string,at:number,jpeg:string}
+function tiles():Tile[]{
+  try{
+    const list=Storage.get<Tile[]>(tileKey,tileOptions)
+    return Array.isArray(list)?list.filter(t=>t&&typeof t.jpeg==="string"&&Date.now()-t.at<limits.stale):[]
+  }catch{return []}
+}
+export function widgetReader(){
+  const saved=new Map(tiles().map(t=>[t.id,t.jpeg]))
+  return (src:string)=>{
+    const bytes=saved.get(cacheID(src))
+    try{return bytes?UIImage.fromBase64String(bytes):null}catch{return null}
+  }
+}
+export async function warmWidget(urls:string[],alive:()=>boolean){
+  const previous=tiles()
+  const wanted=[...new Set(urls.filter(Boolean))].slice(0,10)
+  const fresh=await Promise.all(wanted.map(async src=>{
+    const id=cacheID(src)
+    if(previous.some(t=>t.id===id&&Date.now()-t.at<limits.cover))return
+    try{
+      const image=await picture(src,()=>{},alive)
+      if(!image||!alive())return
+      const thumb=image.preparingThumbnail({width:224,height:224})||image
+      const data=thumb.toJPEGData(.78)
+      if(data&&data.length>0&&data.length<=40000)return {id,at:Date.now(),jpeg:data.toBase64String()}
+    }catch{/* Retain the last good thumbnails. */}
+  }))
+  const added=fresh.filter((t):t is Tile=>!!t)
+  if(!alive()||!added.length)return false
+  const merged=[...added,...tiles().filter(t=>!added.some(a=>a.id===t.id))]
+  return Storage.set(tileKey,merged.slice(0,16),tileOptions)!==false
+}
