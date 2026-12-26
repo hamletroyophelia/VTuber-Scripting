@@ -1,4 +1,4 @@
-import {picture,widgetReader} from "./picture"
+import {widgetImage,widgetReader,saveWidgetImages} from "./picture"
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack,useColorScheme} from "scripting"
 import {memberColor} from "./oshi"
 import {softType,nameInk} from "./typography"
@@ -30,7 +30,7 @@ const liveCount=lineup.filter(s=>s.isLive).length
 const rows=lineup.slice(0,5).map(s=>{
   const id=s.channel?.match(/UC[\w-]{22}/)?.[0]||memberChannel?.(s.talent)?.id
   return {
-    channelId:id||"",title:s.talent,subtitle:s.title||s.day||orgLabel(getOrg()),live:s.isLive,cover:s.thumbnail,art:s.avatar,
+    channelId:id||"",title:s.talent,subtitle:s.title||s.day||orgLabel(getOrg()),live:s.isLive,cover:s.thumbnail||"https://i.ytimg.com/vi/"+s.id+"/mqdefault.jpg",art:s.avatar,
     alternate:id?"https://holodex.net/statics/channelImg/"+id+"/200.png":"",
     badge:s.isLive?"直播中":s.start&&new Date(s.start).toDateString()!==new Date(time).toDateString()?
       (new Date(s.start).getMonth()+1)+"/"+new Date(s.start).getDate()+" "+s.time:s.time||"预告",
@@ -48,31 +48,39 @@ const url=top?.url||Script.createRunURLScheme(Script.name)
 const artwork=new Map<string,{image:UIImage,src:string}>()
 async function prepareArtwork(){
   if(!visible.length||family.startsWith("accessory"))return
-  let active=true
-  let timer:ReturnType<typeof setTimeout>|undefined
-  const read=widgetReader?.()
-  const jobs=visible.map(async(row,i)=>{
-    const sources=!small&&i===0?[row.cover,row.art,row.alternate]:[row.art,row.alternate,row.cover]
+  const read=widgetReader()
+  const requests=new Map<string,Promise<UIImage|null>>()
+  const fresh=new Map<string,UIImage>()
+  const deadline=Date.now()+5800
+  async function load(src:string,ms:number){
+    let request=requests.get(src)
+    if(!request){
+      request=Promise.resolve().then(()=>widgetImage(src)).catch(()=>null)
+      requests.set(src,request)
+    }
+    let timer:ReturnType<typeof setTimeout>|undefined
+    try{
+      return await Promise.race([request,new Promise<null>(done=>{timer=setTimeout(()=>done(null),ms)})])
+    }finally{if(timer!==undefined)clearTimeout(timer)}
+  }
+  await Promise.all(visible.map(async row=>{
+    const sources=[...new Set([row.art,row.alternate,row.cover].filter((url):url is string=>!!url))]
     for(const src of sources){
-      const image=src&&read?.(src)
+      const image=read(src)
       if(image){artwork.set(row.url,{image,src});return}
     }
-    for(const src of new Set(sources)){
-      if(!active||!src)continue
-      const save=(image:UIImage)=>{if(active)artwork.set(row.url,{image,src})}
-      try{
-        const result=await picture(src,save,()=>active,true)
-        if(result)save(result)
-      }catch{/* A missing cache or offline host must not suppress the timeline. */}
-      if(artwork.has(row.url))break
+    for(let i=0;i<sources.length;i++){
+      const src=sources[i],left=deadline-Date.now()
+      if(left<=0)break
+      const image=await load(src,Math.ceil(left/(sources.length-i)))
+      if(image){
+        fresh.set(src,image)
+        artwork.set(row.url,{image,src})
+        break
+      }
     }
-  })
-  try{
-    await Promise.race([Promise.all(jobs),new Promise<void>(done=>{timer=setTimeout(done,2500)})])
-  }finally{
-    active=false
-    if(timer!==undefined)clearTimeout(timer)
-  }
+  }))
+  if(fresh.size)saveWidgetImages(fresh)
 }
 function Content(){
   const dark=useColorScheme?.()==="dark"

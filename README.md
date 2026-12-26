@@ -91,6 +91,15 @@ Android 读取 [DigitalCreators](https://digitalcreators.jp/)、[Hololive Spotif
 [![VTuber Now](docs/mac/now.jpg)](docs/mac/now.jpg)
 [![VTuber Music](docs/mac/music.jpg)](docs/mac/music.jpg)
 
+## 桌面小组件
+
+Now 优先展示成员头像，Music 优先展示歌曲封面。小组件先读本地缩略图，缺图时通过 [Scripting UIImage](https://scriptingapp.github.io/guide/Utilities/UIImage) 获取并缓存。下图为 Mac 版 Scripting 使用示例数据的布局预览。
+
+<p align="center">
+  <a href="docs/widgets/now.jpg"><img src="docs/widgets/now.jpg" alt="VTuber Now" width="46%"></a>
+  <a href="docs/widgets/music.jpg"><img src="docs/widgets/music.jpg" alt="VTuber Music" width="46%"></a>
+</p>
+
 <a id="now-gallery"></a>
 ## VTuber Now 截图
 
