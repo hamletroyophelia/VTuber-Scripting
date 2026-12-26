@@ -27,6 +27,17 @@
 | [PixelPlayer 播放面板语义](https://github.com/PixelPlayerHQ/PixelPlayer/blob/daf781fc95ca70c2de99ca51b50c51b352443b28/app/src/main/java/com/pixel/player/presentation/components/PlayerSheetSemantics.kt)，[隐藏交互](https://github.com/PixelPlayerHQ/PixelPlayer/blob/daf781fc95ca70c2de99ca51b50c51b352443b28/app/src/main/java/com/pixel/player/presentation/components/scoped/MiniPlayerDismissGestureHandler.kt) | [GPL 3.0](https://github.com/PixelPlayerHQ/PixelPlayer/blob/daf781fc95ca70c2de99ca51b50c51b352443b28/LICENSE)，12-25。[最低 30，编译 37.1](https://github.com/PixelPlayerHQ/PixelPlayer/blob/daf781fc95ca70c2de99ca51b50c51b352443b28/app/build.gradle.kts)。 | 仅观察展开、收起和关闭的区分。独立实现，未复制代码、资源或依赖。 |
 | [AndroidX Media3 Compose 官方长视频示例](https://github.com/androidx/media/blob/c2ad13e8f34b72c4b4bf63bfa0af811e0f129e14/demos/compose/src/main/java/androidx/media3/demo/compose/layout/LongFormPlayerScreen.kt) | [Apache 2.0](https://github.com/androidx/media/blob/c2ad13e8f34b72c4b4bf63bfa0af811e0f129e14/LICENSE)，12-24。[最低 23，编译 36](https://github.com/androidx/media/blob/c2ad13e8f34b72c4b4bf63bfa0af811e0f129e14/gradle/libs.versions.toml)。 | 真实 Player 状态可以驱动 rememberPlayPauseButtonState。本应用仅有作品标识，使用官方 HTTPS ACTION_VIEW。全屏播放、进度、权限和地区限制由平台控制。未使用 Media3 播放 YouTube 链接。 |
 
+## 从实拍定位代码
+
+| 要验证的交互 | 参考项目与组件 | 本应用里的操作结果 |
+|---|---|---|
+| 主导航与搜索 | Reply、AdaptiveJetStream、Now in Android 的导航与主题，对应 [MainActivity.kt](app/src/main/java/dev/roy/vtuber/MainActivity.kt) 和 [Design.kt](app/src/main/java/dev/roy/vtuber/Design.kt) | 由同一组选项构建底栏和侧栏。切换榜单分别保留滚动位置。点放大镜在当前页按名称或频道 ID 查询。[横向列表](screenshots/wide-list.png) · [深色艺人页](screenshots/android15-artists.png) |
+| 排名和回放 | YouTube Music 的分类层级、Race Control 的排名行、Material 3 的 `Slider`，对应 [Board.kt](app/src/main/java/dev/roy/vtuber/Board.kt) 和 [rank.rs](core/src/rank.rs) | 先选指标，再选总量或增量。第 8 期第 5 名下方的「↑1」指比上一期上升一位。右侧绿色数值表示听众变化。[回放第 8 期](screenshots/music-replay.png) · [7 天增长榜](screenshots/now-growth.png) |
+| 艺人详情与返回 | Apple Music 的艺人信息层次、Jetsnack 的共享过渡，对应 [Motion.kt](app/src/main/java/dev/roy/vtuber/Motion.kt) | 列表头像与详情头像使用同一频道 ID。进入详情后回放暂停，点返回复用列表位置。`sharedArtistTransitionKeepsTheRightChannel` [测试](app/src/test/java/dev/roy/vtuber/ComposeTest.kt)逐步验证进入和返回。 |
+| 趋势与缺测 | JetLagged 的绘图、Vico 的标记方式，对应 [ArtistPage.kt](app/src/main/java/dev/roy/vtuber/ArtistPage.kt) 的 `Plot` | 日期按实测间隔排列。拖到缺测区间只会选中已有记录，也可点箭头或用无障碍操作切换。[频道播放](screenshots/now-trend.png) · [每月听众](screenshots/music-trend.png) |
+| 作品卡片和日程 | Apple Music 的方形封面、YouTube 的视频层级，对应 [Player.kt](app/src/main/java/dev/roy/vtuber/Player.kt) 和 [Library.kt](app/src/main/java/dev/roy/vtuber/Library.kt) | 在艺人页切换原创、翻唱、歌回或全部。展开作品才显示完整播放入口。日程按直播状态显示独立的外链。[分类](screenshots/music-cover.png) · [日程](screenshots/android15-live.png) |
+| 收起、切换、交给官方播放 | YouTube 的独立关闭操作、YouTube Music 的作品面板、Jetcaster 和 PixelPlayer 的状态分层，对应 `MiniPlayer` 与 `TrackSheet` | 从[播放选项](screenshots/play-options.png)收起到[选曲栏](screenshots/mini-player.png)，仍可换曲或关闭。选择播放平台后，[设备测试](app/src/androidTest/java/dev/roy/vtuber/AppEntryTest.kt)在系统边界核对官方 URL。全屏播放页由外部服务提供。 |
+
 ## 界面复测与差异
 
 1. 第一轮 Android 9 实拍中，白色进度轨占用了过多视觉空间，副数值缺少时间说明。第二轮使用 4 dp 轨道和 48 dp 操作高度，补上当前日期序号与变化周期。[Now 排行](screenshots/now-rank.png)
