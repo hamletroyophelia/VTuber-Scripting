@@ -31,12 +31,16 @@ if "application-debuggable" in meta:
     raise SystemExit("Public preview must not be debuggable")
 with zipfile.ZipFile(apk) as z, open(apk, "rb") as raw, tempfile.TemporaryDirectory() as tmp:
     names = set(z.namelist())
-    for abi in ["arm64-v8a", "x86_64"]:
+    if len(names) != len(z.infolist()):
+        raise SystemExit("Duplicate APK entries")
+    machines = {"arm64-v8a": 183, "x86_64": 62}  # EM_AARCH64, EM_X86_64
+    for abi in machines:
         filename = "lib/" + abi + "/libvtuber.so"
         if filename not in names:
             raise SystemExit("Missing " + filename)
     for name in sorted(names):
-        if name.lower().endswith((".mp3", ".mp4", ".ogg", ".m4a", ".wav", ".flac", ".keystore", ".jks", ".pem")):
+        if name.lower().endswith((".mp3", ".mp4", ".ogg", ".m4a", ".wav", ".flac", ".aac", ".opus", ".webm",
+                                 ".keystore", ".jks", ".pem", ".p12", ".pfx")):
             raise SystemExit("Unexpected asset " + name)
         if not name.endswith(".so"):
             continue
@@ -46,8 +50,15 @@ with zipfile.ZipFile(apk) as z, open(apk, "rb") as raw, tempfile.TemporaryDirect
         offset = entry.header_offset + 30 + sum(lengths)
         if entry.compress_type != zipfile.ZIP_STORED or offset % 16384:
             raise SystemExit("Compressed or unaligned library " + name)
+        # Check the actual ELF header as well as the advertised directory.
+        data = z.read(entry)
+        parts = name.split("/")
+        if (len(parts) != 3 or parts[0] != "lib" or parts[1] not in machines
+                or len(data) < 64 or data[:6] != b"\x7fELF\x02\x01"
+                or struct.unpack_from("<HH", data, 16) != (3, machines[parts[1]])):
+            raise SystemExit("Not a 64-bit shared object for this ABI: " + name)
         lib = pathlib.Path(tmp) / "lib.so"
-        lib.write_bytes(z.read(entry))
+        lib.write_bytes(data)
         elf = subprocess.check_output([reader, "-lW", str(lib)], text=True)
         segments = [int(row.split()[-1], 16) for row in elf.splitlines() if row.strip().startswith("LOAD ")]
         if not segments or min(segments) < 16384:
