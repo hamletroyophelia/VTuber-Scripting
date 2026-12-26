@@ -7,8 +7,28 @@ for(const k of ['Now','Music']){
  const prefix='scripts/VTuber '+k
  const path=fs.existsSync(prefix)?prefix:prefix.toLowerCase().replace(' ','-')
  const compile=file=>ts.transpileModule(fs.readFileSync(path+'/'+file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText
- const code=compile('widget.tsx'),model={}
+ const code=compile('widget.tsx'),model={},typography={},oshi={}
+ for(const [file,lib] of [['typography.ts',typography],['oshi.ts',oshi]])Function('exports','require',compile(file))(lib,()=>({}))
  if(k==='Music')Function('exports','require',compile('musicModel.ts'))(model,()=>({}))
+ test(k+" rounded titles and member colors",()=>{
+   assert.equal(typography.softType("星街すいせい",23).font.name,"HiraMaruProN-W4")
+   assert.equal(typography.softType("BIBBIDIBA",16).fontDesign,"rounded")
+   const palette=new Set([...fs.readFileSync(path+"/oshi.ts","utf8").matchAll(/"([A-F0-9]{6})"/g)].map(m=>"#"+m[1]))
+   assert.ok(palette.size>100)
+   const light=hex=>[1,3,5].reduce((v,n,i)=>{
+     const c=parseInt(hex.slice(n,n+2),16)/255
+     return v+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+   },.05)
+   for(const color of palette)for(const dark of [false,true])for(const hero of [false,true]){
+     const ink=typography.nameInk(color,dark,hero)
+     assert.equal(Boolean(ink.shadow),hero)
+     const surface=light(dark?"#191D26":"#F2F2F5")
+     for(const tone of ink.foregroundStyle.colors){
+       const ratio=light(tone)/surface
+       assert.ok(Math.max(ratio,1/ratio)>=4.5)
+     }
+   }
+ })
  async function run(family,store,clear=false,dark=false,picture=async()=>null,widgetReader){
    const nodes=[],output=[]
    const react={createElement:(tag,props,...kids)=>{
@@ -16,7 +36,7 @@ for(const k of ['Now','Music']){
     const node={tag,props:props||{},kids};nodes.push(node);return node
    }}
    const Widget={family,displaySize:{height:150},isBlurMode:clear,present:(v,o)=>output.push([v,o])}
-   const bindings={'./picture':{picture,widgetReader},scripting:{Widget,Link:'Link',Script:{createRunURLScheme:(name,q)=>q||'app'},useColorScheme:()=>dark?'dark':'light'},
+   const bindings={'./typography':typography,'./oshi':oshi,'./picture':{picture,widgetReader},scripting:{Widget,Link:'Link',Script:{createRunURLScheme:(name,q)=>q||'app'},useColorScheme:()=>dark?'dark':'light'},
     './org':{orgKey:v=>v,getOrg:()=> 'Hololive',orgLabel:o=>o},'./data':{loadFollowed:()=>['B'],matchFollowed:v=>v},
     './feed':{updateWidgetFeed:async()=>{}},'./musicModel':model}
    Function('exports','require','React','Storage',code)({},k=>bindings[k],react,{get:k=>store[k]})

@@ -1,6 +1,7 @@
+import {softType,nameInk} from "./typography"
 import {Picture,warmWidget,widgetReader} from "./picture"
 import {ChannelArt} from "./channelArt"
-import {memberTheme} from "./oshi"
+import {memberColor,memberTheme} from "./oshi"
 import {PlayerMotion} from "./playerMotion"
 import {ZoomButton,useCoverZoom,type ZoomStart,type Box} from "./zoom"
 import {orgKey,getOrg,orgLabel} from "./org"
@@ -149,7 +150,7 @@ function ArtistLink({a,t,size=13,meta}:{a:Actions,t:Credit,size?:number,meta?:st
   const name=t.artist||t.performer||"演唱频道"
   return <Button buttonStyle="plain" accessibilityLabel={"查看艺人 "+name} action={()=>visitArtist(a,t)}>
     <HStack spacing={4} frame={{maxWidth:"infinity",minHeight:size>=16?34:size===12?24:28,alignment:"leading"}} contentShape="rect" foregroundStyle="secondaryLabel">
-      <Text font={size} {...oneLine}>{name}</Text>
+      <Text {...softType(name,size,"medium")} {...nameInk(memberColor(getOrg(),t.channel||"",name),false)} {...oneLine}>{name}</Text>
       <Image systemName="chevron.right" font={size-3} layoutPriority={1}/>
       {!!meta&&<Text font={12} {...oneLine}>{meta}</Text>}
     </HStack>
@@ -191,7 +192,7 @@ function BarTitle({a,t,title,expand,status,animated=false}:{animated?:boolean,a:
     </ZoomButton>
     <VStack spacing={0} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
       <Button buttonStyle="plain" accessibilityLabel={"展开播放器 "+t.title} action={open}>
-        <Text font={14} fontWeight="semibold" {...oneLine} frame={{maxWidth:"infinity",height:24,alignment:"leading"}} contentShape="rect">{title}</Text>
+        <Text {...softType(title,14,"semibold")} {...oneLine} frame={{maxWidth:"infinity",height:24,alignment:"leading"}} contentShape="rect">{title}</Text>
       </Button>
       {status?<Button buttonStyle="plain" action={open}><Text font={12} {...oneLine} frame={{height:24}}>{status}</Text></Button>:<ArtistLink a={a} t={t} size={12}/>}
     </VStack>
@@ -209,7 +210,7 @@ function TrackCell({a,t,tap,compact=false,queued=false}:{a:Actions,t:SongCut,tap
     </ZoomButton>
     <VStack spacing={0} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
       <Button buttonStyle="plain" accessibilityLabel={label+" "+t.artist} action={open}>
-        <Text foregroundStyle={a.current===idOf(t)?musicRed:"label"} font={compact?15:16} fontWeight="medium" {...(compact?oneLine:titleFit)}
+        <Text {...softType(t.title,compact?15:16,"medium")} foregroundStyle={a.current===idOf(t)?musicRed:"label"} {...(compact?oneLine:titleFit)}
           frame={{maxWidth:"infinity",minHeight:29,alignment:"leading"}} contentShape="rect">{t.title}</Text>
       </Button>
       <ArtistLink a={a} t={t} meta={compact||split?undefined:meta}/>
@@ -266,7 +267,7 @@ function DiscoveryRail({a,items,group}:{a:Actions,items:Sequence[],group:Group})
         {items.map(s=><VStack key={s.id} spacing={0} alignment="leading" frame={{width:w}}>
           {hero&&<Button buttonStyle="plain" action={()=>a.push({kind:"detail",list:s})} accessibilityLabel={"打开歌单 "+s.name+" "+s.caption}>
             <VStack alignment="leading" spacing={2} frame={{width:w,alignment:"leading"}} contentShape="rect">
-              <Text font={17} fontWeight="semibold" lineLimit={1}>{s.name}</Text>
+              <Text {...softType(s.name,17,"semibold")} lineLimit={1}>{s.name}</Text>
             </VStack>
           </Button>}
           {hero&&s.tracks[0]&&<ArtistLink a={a} t={s.tracks[0]} size={16}/>}
@@ -285,7 +286,7 @@ function DiscoveryRail({a,items,group}:{a:Actions,items:Sequence[],group:Group})
               <Text font={13} lineLimit={1}>{s.tracks.slice(0,4).map(t=>t.title).join("  ·  ")}</Text>
             </HStack>}
             {!hero&&<VStack alignment="leading" spacing={1} frame={{width:w,alignment:"leading"}}>
-              <Text font={13} fontWeight="medium" lineLimit={1}>{s.name}</Text>
+              <Text {...softType(s.name,13,"medium")} lineLimit={1}>{s.name}</Text>
               <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1}>{s.caption}</Text>
             </VStack>}
           </VStack>
@@ -318,7 +319,7 @@ function Gallery({a,items,group,singer}:{a:Actions,items:Sequence[],group:Group,
               </HStack>
             </ZStack>
             <VStack spacing={3} alignment="leading">
-              <Text font={15} fontWeight="semibold" {...titleFit} frame={{width:w,alignment:"leading"}}>{s.name}</Text>
+              <Text {...softType(s.name,15,"semibold")} {...titleFit} frame={{width:w,alignment:"leading"}}>{s.name}</Text>
               <HStack spacing={5} frame={{width:w,alignment:"leading"}}>
                 {!!s.caption&&<Text font={13} foregroundStyle="secondaryLabel" {...oneLine}>{s.caption}</Text>}
                 {live&&<Spacer/>}
@@ -339,7 +340,7 @@ function ChannelRail({a,items}:{a:Actions,items:Singer[]}){
         {items.slice(0,10).map(t=><Button key={t.id} buttonStyle="plain" accessibilityLabel={"查看 "+t.name} action={()=>a.push({kind:"channel",singer:t})}>
           <VStack spacing={7} frame={{width:92}} contentShape="rect">
             <Cover url={t.photo} w={84} round icon="person.fill"/>
-            <Text font={13} fontWeight="medium" lineLimit={1}>{t.name}</Text>
+            <Text {...softType(t.name,13,"medium")} lineLimit={1}>{t.name}</Text>
           </VStack>
         </Button>)}
       </LazyHStack>
@@ -453,7 +454,7 @@ function TrendingRail({a,tracks}:{a:Actions,tracks:SongCut[]}){
             </ZStack>
           </ZoomButton>
           <Button buttonStyle="plain" accessibilityLabel={"歌曲详情 "+t.title} action={()=>a.push({kind:"song",track:t})}>
-            <Text font={15} fontWeight="semibold" lineLimit={1} frame={{width:side,height:28,alignment:"bottomLeading"}} contentShape="rect">{t.title}</Text>
+            <Text {...softType(t.title,15,"semibold")} lineLimit={1} frame={{width:side,height:28,alignment:"bottomLeading"}} contentShape="rect">{t.title}</Text>
           </Button>
           <ArtistLink a={a} t={t}/>
         </VStack>)}
@@ -498,7 +499,7 @@ function SongPage({a,t}:{a:Actions,t:SongCut}){
     <HStack spacing={14}>
       <Cover url={performanceCut(t).art} w={w}/>
       <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
-        <Text font={21} fontWeight="heavy" {...titleFit} lineLimit={3}>{t.title}</Text>
+        <Text {...softType(t.title,21,"bold")} {...titleFit} lineLimit={3}>{t.title}</Text>
         <ArtistLink a={a} t={t} size={16}/>
         {!!t.original&&<Text font={14} foregroundStyle="secondaryLabel" lineLimit={2}>{"原唱 · "+t.original}</Text>}
         <Text font={12} foregroundStyle="secondaryLabel">{join(t.unknownMode?undefined:t.mv?"MV":"歌回",t.date,time)}</Text>
@@ -536,7 +537,7 @@ function SongPage({a,t}:{a:Actions,t:SongCut}){
         </Button>
         <Button buttonStyle="plain" action={()=>a.push({kind:"song",track:song})}>
           <VStack spacing={4} alignment="leading" frame={{maxWidth:"infinity",minHeight:52,alignment:"leading"}} contentShape="rect">
-            <Text font={16} fontWeight="semibold" {...oneLine}>{song.artist||song.performer||song.title}</Text>
+            <Text {...softType(song.artist||song.performer||song.title,16,"semibold")} {...oneLine}>{song.artist||song.performer||song.title}</Text>
             <Text font={13} foregroundStyle="secondaryLabel" {...oneLine}>{join(song.unknownMode?undefined:song.mv?"MV":"歌回",song.date,song.start?duration(song.start):undefined)}</Text>
           </VStack>
         </Button>
@@ -570,7 +571,7 @@ function Detail({a,initial,state}:{state:PageState,a:Actions,initial:Sequence}){
     <HStack spacing={14} alignment="center">
       <Cover url={list.art} w={w} icon="music.note.list"/>
       <VStack spacing={7} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
-        <Text font={a.w<360?19:21} fontWeight="heavy" {...titleFit} lineLimit={3}>{list.name}</Text>
+        <Text {...softType(list.name,a.w<360?19:21,"bold")} {...titleFit} lineLimit={3}>{list.name}</Text>
         {linked&&<ArtistLink a={a} t={linked}/>}
         <Text font={13} lineLimit={2} foregroundStyle="secondaryLabel">{info}</Text>
         <HStack>
@@ -623,7 +624,7 @@ function More({a,group,state={}}:{state?:PageState,a:Actions,group:MusicGroup|"c
       <HStack spacing={12} frame={{maxWidth:"infinity",minHeight:66}} contentShape="rect">
         <Cover url={"kind" in t?t.art:t.photo} w={55} round={!("kind" in t)}/>
         <VStack spacing={3} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
-          <Text font={16} fontWeight="semibold" {...titleFit}>{t.name}</Text>
+          <Text {...softType(t.name,16,"semibold")} {...titleFit}>{t.name}</Text>
           <Text font={13} foregroundStyle="secondaryLabel" lineLimit={1}>{"kind" in t?t.caption:t.alias}</Text>
         </VStack>
         <Image systemName="chevron.right" font={13} foregroundStyle="secondaryLabel"/>
@@ -721,7 +722,7 @@ function Channel({a,singer}:{a:Actions,singer:Singer}){
 function Upcoming({a,q,change,open,waiting=false}:{a:Actions,q:Order,change:(v:Order)=>void,open?:()=>void,waiting?:boolean}){
   const t=q.song,list=upcoming(q),radio=q.source.kind==="radio"
   return <VStack spacing={10}>
-    <Text font={13} lineLimit={1} foregroundStyle="secondaryLabel" frame={{maxWidth:"infinity",alignment:"leading"}}>{q.source.name}</Text>
+    <Text {...softType(q.source.name,13,"medium")} lineLimit={1} foregroundStyle="secondaryLabel" frame={{maxWidth:"infinity",alignment:"leading"}}>{q.source.name}</Text>
     <HStack><Line title="即将播放"/><Text font={13} layoutPriority={1} {...oneLine} foregroundStyle="secondaryLabel">{list.length+" 首"}</Text>
       <Menu buttonStyle="plain" disabled={waiting} accessibilityLabel="播放队列选项" label={<Image systemName="ellipsis.circle" font={21} frame={{width:44,height:44}} contentShape="rect"/>}>
         <Button title="存为歌单" action={()=>void a.personal.nameList([t,...list])}/>
@@ -941,9 +942,9 @@ function Player({barBottom,queueVisible,reveal,mini,expand,stop,videoMode,setVid
         <HStack spacing={10}>
           <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",alignment:"leading"}}>
             {variant?<VStack alignment="leading" spacing={2} accessibilityLabel={t.title}>
-              <Text font={compact?18:21} fontWeight="bold" lineLimit={1} minScaleFactor={.76}>{name}</Text>
+              <Text {...softType(name,compact?18:21,"semibold")} lineLimit={1} minScaleFactor={.76}>{name}</Text>
               <Text font={15} fontWeight="medium" foregroundStyle="rgba(0,0,0,0.70)" {...oneLine}>{variant}</Text>
-            </VStack>:<Text font={compact?18:21} fontWeight="bold" {...titleFit}>{name}</Text>}
+            </VStack>:<Text {...softType(name,compact?18:21,"semibold")} {...titleFit}>{name}</Text>}
             <ArtistLink a={a} t={t} size={16}/>
           </VStack>
           {!platforms&&<Button buttonStyle="plain" accessibilityLabel={"在 YouTube Music "+target.version+" "+t.title} action={()=>void openYouTubeMusic(target.url)}>
@@ -1121,7 +1122,7 @@ function Saved({a,songs,history,queue,showRecent,state}:{state:PageState,showRec
         <Cover url={queue.song.art} w={46}/>
         <VStack alignment="leading" spacing={3} frame={{maxWidth:"infinity",alignment:"leading"}}>
           <Text font={15} fontWeight="semibold">播放队列</Text>
-          <Text font={13} foregroundStyle="secondaryLabel" {...oneLine}>{queue.song.title}</Text>
+          <Text {...softType(queue.song.title,13,"medium")} foregroundStyle="secondaryLabel" {...oneLine}>{queue.song.title}</Text>
         </VStack>
         <Image systemName="list.bullet" foregroundStyle={musicRed}/>
       </HStack>
@@ -1137,7 +1138,7 @@ function Saved({a,songs,history,queue,showRecent,state}:{state:PageState,showRec
         <HStack spacing={12} frame={{maxWidth:"infinity",minHeight:64}} contentShape="rect">
           <Cover url={p.tracks[0]?.art||""} w={50} icon="music.note.list"/>
           <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
-            <Text font={16} fontWeight="semibold" {...titleFit}>{p.name}</Text>
+            <Text {...softType(p.name,16,"semibold")} {...titleFit}>{p.name}</Text>
             <Text font={13} foregroundStyle="secondaryLabel">{p.tracks.length+" 首"}</Text>
           </VStack><Image systemName="chevron.right" foregroundStyle="secondaryLabel"/>
         </HStack>
@@ -1352,7 +1353,7 @@ export function useMusicBrowser(options:Options){
           {history.slice(0,10).map((t,i)=><VStack key={idOf(t)} spacing={0} frame={{width:side}}><ZoomButton start={a.zoom} layer="song" label={"查看歌曲 "+t.title+" · "+t.artist} tap={()=>play(list,i)}>
             <VStack spacing={4} alignment="leading" frame={{width:side,alignment:"leading"}} contentShape="rect">
               <Cover url={t.art} w={side}/>
-              <Text font={15} fontWeight="semibold" {...oneLine}>{t.title}</Text>
+              <Text {...softType(t.title,15,"semibold")} {...oneLine}>{t.title}</Text>
             </VStack>
           </ZoomButton><ArtistLink a={a} t={t}/></VStack>)}
         </LazyHStack>
@@ -1372,7 +1373,7 @@ export function useMusicBrowser(options:Options){
   function folder(){
     if(!page)return null
     if(page.kind==="match")return <VStack spacing={16} padding={20}>
-      <Text font={21} fontWeight="bold" lineLimit={3}>{page.title}</Text>
+      <Text {...softType(page.title,21,"semibold")} lineLimit={3}>{page.title}</Text>
       <Button buttonStyle="plain" title={page.artist+" ›"} action={()=>visitArtist(a,{artist:page.artist,performer:page.alias})}/>
       {matchError?<VStack spacing={10}>
         <Text foregroundStyle="secondaryLabel">{matchError}</Text>
@@ -1423,7 +1424,7 @@ export function useMusicBrowser(options:Options){
       {!!page&&<VStack spacing={0} frame={{width:w,height:h}} allowsHitTesting={!playing} accessibilityHidden={playing}>
         <HStack spacing={8} padding={{horizontal:14}} frame={{height:58}}>
           <Tool label="返回" symbol="chevron.left" tap={back}/>
-          <Text font={20} fontWeight="heavy" {...oneLine}>{page.kind==="lookup"&&page.singer?page.singer.name:page.kind==="all"?groups[page.section]:page.kind==="detail"?(page.list.kind==="live"?streamType(page.list):page.list.kind==="radio"?"电台":page.list.caption==="歌回版本"||page.list.caption==="选择演出版本"?"演出版本":"播放列表"):labels[page.kind]}</Text>
+          <Text font={20} fontWeight="bold" {...oneLine}>{page.kind==="lookup"&&page.singer?page.singer.name:page.kind==="all"?groups[page.section]:page.kind==="detail"?(page.list.kind==="live"?streamType(page.list):page.list.kind==="radio"?"电台":page.list.caption==="歌回版本"||page.list.caption==="选择演出版本"?"演出版本":"播放列表"):labels[page.kind]}</Text>
           <Spacer/>
           {stack.length>1&&<Tool label="关闭所有详情" symbol="xmark" tap={()=>go([])}/>}
         </HStack>

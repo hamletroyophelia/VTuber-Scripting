@@ -1,5 +1,8 @@
 import {picture,widgetReader} from "./picture"
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack,useColorScheme} from "scripting"
+import {memberColor} from "./oshi"
+import {getOrg} from "./org"
+import {softType,nameInk} from "./typography"
 import {photo,validCut,performanceCut,type SongCut} from "./musicModel"
 
 const accent="#CE1032", tint="#FFE3EB", symbol="music.note"
@@ -11,7 +14,7 @@ const history=savedTracks("dex_history_v1")
 const source=history.length?"history":"stars"
 const tracks=history.length?history:savedTracks("dex_stars_v1")
 const rows=tracks.slice(0,5).map(performanceCut).map(t=>({
-  title:t.title,subtitle:t.artist,art:t.art,portrait:photo(t.channel),alternate:"https://i.ytimg.com/vi/"+t.video+"/mqdefault.jpg",badge:t.unknownMode?"歌曲":t.mv?"MV":"歌回",
+  channelId:t.channel,title:t.title,subtitle:t.artist,art:t.art,portrait:photo(t.channel),alternate:"https://i.ytimg.com/vi/"+t.video+"/mqdefault.jpg",badge:t.unknownMode?"歌曲":t.mv?"MV":"歌回",
   url:Script.createRunURLScheme(Script.name,{widgetSong:t.video+"@"+t.start,source})
 }))
 const label=history.length?"最近播放":"我的收藏"
@@ -71,8 +74,8 @@ function Content(){
   }
   function detail(row:Row,lines=1){
     return <VStack alignment="leading" spacing={2} frame={{maxWidth:"infinity",alignment:"leading"}}>
-      <Text font={lines>1?16:14} fontWeight="bold" lineLimit={1} minScaleFactor={.86} foregroundStyle={primary}>{row.title}</Text>
-      {!!row.subtitle&&<Text font={12} lineLimit={lines} foregroundStyle={secondary} multilineTextAlignment="leading">{row.subtitle}</Text>}
+      <Text {...softType(row.title,lines>1?16:14,"semibold")} lineLimit={1} minScaleFactor={.86} foregroundStyle={primary}>{row.title}</Text>
+      {!!row.subtitle&&<Text {...softType(row.subtitle,12,"medium")} lineLimit={lines} {...nameInk(memberColor(getOrg(),row.channelId||"",row.subtitle),dark)} multilineTextAlignment="leading">{row.subtitle}</Text>}
     </VStack>
   }
   function accessory(){

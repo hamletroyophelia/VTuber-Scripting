@@ -1,7 +1,8 @@
+import {softType,nameInk} from "./typography"
 import {publicCache} from "./publicCache"
 import {Picture} from "./picture"
 import {ChannelArt} from "./channelArt"
-import {memberTheme} from "./oshi"
+import {memberColor,memberTheme} from "./oshi"
 import {GlassDock} from "./glassDock"
 import {ZoomButton} from "./zoom"
 import {MusicRank} from "./musicRank"
@@ -403,7 +404,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       <ZoomButton start={music.zoom.start} layer="release" label={"打开作品 "+s.title} tap={()=>{record();void choose(s)}}><Art song={s} size={49}/></ZoomButton>
       <VStack spacing={0} alignment="leading" padding={{leading:8}} frame={{maxWidth:"infinity",minHeight:64,alignment:"leading"}}>
         <Button buttonStyle="plain" action={()=>{music.zoom.start("release");record();void choose(s)}}>
-          <Text font={16} fontWeight="medium" foregroundStyle={ink?bgInk:"label"} lineLimit={1} frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect">{s.title}</Text>
+          <Text {...softType(s.title,16,"medium")} foregroundStyle={ink?bgInk:"label"} lineLimit={1} frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect">{s.title}</Text>
         </Button>
         <HStack spacing={6}>
           {!member&&credit(s.artist,13,ink)}
@@ -423,7 +424,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
           {songs.map(s=><VStack key={s.url} spacing={0} alignment="leading" frame={{width:side}}><ZoomButton start={music.zoom.start} layer="release" label={"打开专辑 "+s.title} tap={()=>void choose(s)}>
             <VStack alignment="leading" spacing={4} frame={{width:side}}>
               {artwork(s.cover,side,side)}
-              <Text font={15} foregroundStyle={ink?bgInk:"label"} lineLimit={1}>{s.title}</Text>
+              <Text {...softType(s.title,15,"medium")} foregroundStyle={ink?bgInk:"label"} lineLimit={1}>{s.title}</Text>
             </VStack>
           </ZoomButton>
           {member?<Text font={13} foregroundStyle={ink?light:"secondaryLabel"} lineLimit={1}>{join(s.date?.slice(0,4),s.kind)}</Text>:credit(s.artist,13,ink)}
@@ -433,7 +434,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     </VStack>
   }
   function heading(text:string,action?:()=>void){
-    return <HStack padding={{horizontal:18,top:10}}><Text font={33} fontWeight="heavy" lineLimit={1} minScaleFactor={.8}>{text}</Text><Spacer/>
+    return <HStack padding={{horizontal:18,top:10}}><Text font={31} fontWeight="bold" fontDesign="rounded" lineLimit={1} minScaleFactor={.8}>{text}</Text><Spacer/>
       {action&&(busy?<ProgressView/>:<Icon name="arrow.clockwise" label="刷新" tap={action}/>)}
       {!Device.isMac&&<Icon name="xmark" label="关闭" tap={()=>dismiss()}/>}
     </HStack>
@@ -452,7 +453,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
         {ranking&&<Text monospacedDigit font={13} lineLimit={1} minScaleFactor={.75} fontWeight="bold" foregroundStyle={ranking.rank<=3?accent:"secondaryLabel"} frame={{width:26}}>{String(ranking.rank).padStart(2,"0")}</Text>}
         {artwork(m.avatar,size,size,size/2)}
         <VStack alignment="leading" spacing={3} frame={{maxWidth:"infinity",alignment:"leading"}}>
-          <Text font={16} fontWeight="medium" lineLimit={1}>{m.alias||m.name}</Text>
+          <Text {...softType(m.alias||m.name,16,"medium")} lineLimit={1}>{m.alias||m.name}</Text>
           <Text font={13} lineLimit={1} foregroundStyle="secondaryLabel">{m.alias&&m.alias!==m.name?m.name:"艺人"}</Text>
         </VStack>
         {ranking?<Text monospacedDigit font={16} lineLimit={1} minScaleFactor={.76} fontWeight="bold" frame={{width:82,alignment:"trailing"}}>{formatCount(ranking.score)}</Text>:stars.includes(m.url)&&<Image systemName="star.fill" foregroundStyle={accent}/>}
@@ -490,7 +491,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
                   <Text font={17} lineLimit={1} minScaleFactor={.75} fontWeight="bold" foregroundStyle={(r.rank||i+1)<=3?accent:"secondaryLabel"} frame={{width:30}}>{r.rank||i+1}</Text>
                   <Button buttonStyle="plain" accessibilityLabel={(r.album?"搜索专辑 ":"播放 ")+r.title} action={()=>r.album?performances(r.title):playTrack(r.title,annual?r.artist||"":source?.artist||member?.name||r.artist||"")}><ChartCover key={r.url} url={r.url} cover={r.cover}/></Button>
                   <VStack spacing={3} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
-                    <Button buttonStyle="plain" accessibilityLabel={(r.album?"搜索专辑 ":"播放 ")+r.title} action={()=>r.album?performances(r.title):playTrack(r.title,annual?r.artist||"":source?.artist||member?.name||r.artist||"")}><Text frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect" font={15} fontWeight="semibold" lineLimit={2} multilineTextAlignment="leading">{r.title}</Text></Button>
+                    <Button buttonStyle="plain" accessibilityLabel={(r.album?"搜索专辑 ":"播放 ")+r.title} action={()=>r.album?performances(r.title):playTrack(r.title,annual?r.artist||"":source?.artist||member?.name||r.artist||"")}><Text {...softType(r.title,15,"semibold")} frame={{maxWidth:"infinity",minHeight:30,alignment:"leading"}} contentShape="rect" lineLimit={2} multilineTextAlignment="leading">{r.title}</Text></Button>
                     {!!r.artist&&credit(r.artist,12)}
                   </VStack>
                   {!annual&&!pop&&<Text font={14} lineLimit={1} minScaleFactor={.75} frame={{width:w<360?65:80,alignment:"trailing"}} fontWeight="semibold">{formatCount(second?r.daily!:r.total!)}</Text>}
@@ -552,7 +553,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     const cardHeight=Math.max(side,146)
     return <VStack spacing={21} alignment="leading">
       <HStack spacing={5} padding={{horizontal:18,top:10}}>
-        <Text font={30} lineLimit={1} minScaleFactor={.8} fontWeight="heavy">新发现</Text><Spacer/>
+        <Text font={30} lineLimit={1} minScaleFactor={.8} fontWeight="bold">新发现</Text><Spacer/>
         <OrgMenu onChange={o=>{setOrg(o);setMetric("all");setQuery("");setScope(false);setSearchMode("全部");setBusy(false)}}/>
         <Menu buttonStyle="plain" accessibilityLabel="音乐选项" label={<Image systemName="ellipsis.circle" foregroundStyle={accent} font={21} frame={{width:44,height:44}} contentShape="rect"/>}>
           {music.access&&<Button title="最近更新" systemImage="clock" action={()=>music.push({kind:"lookup"})}/>}
@@ -575,7 +576,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
                 <ZoomButton start={music.zoom.start} layer="release" label={reason+" "+s.title+" "+s.artist} tap={()=>void choose(s)}>{artwork(s.cover,side,side,10)}</ZoomButton>
                 <VStack alignment="leading" spacing={5} frame={{maxWidth:"infinity",height:cardHeight,alignment:"leading"}}>
                   <Text font={12} fontWeight="semibold" lineLimit={1} minScaleFactor={.85} foregroundStyle="white">{reason}</Text>
-                  <Button buttonStyle="plain" action={()=>{music.zoom.start("release");void choose(s)}}><Text font={wide?21:18} fontWeight="heavy" minScaleFactor={.9} lineLimit={2} multilineTextAlignment="leading" foregroundStyle="white">{s.title}</Text></Button>
+                  <Button buttonStyle="plain" action={()=>{music.zoom.start("release");void choose(s)}}><Text {...softType(s.title,wide?21:18,"bold")} minScaleFactor={.9} lineLimit={2} multilineTextAlignment="leading" foregroundStyle="white">{s.title}</Text></Button>
                   {credit(s.artist,14,true,"",true)}
                   <Spacer/>
                   <Button buttonStyle="plain" action={()=>{music.zoom.start("release");void choose(s)}}><HStack spacing={5} frame={{minHeight:28}} contentShape="rect"><Text font={12} fontWeight="semibold" foregroundStyle="white">查看作品</Text><Image systemName="chevron.right" font={10} foregroundStyle="white"/></HStack></Button>
@@ -660,7 +661,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
                   fill={{colors:["clear","white"],startPoint:{x:.39,y:.5},endPoint:{x:.61,y:.5}}}/>}>
                   <Spacer/>{artwork(m.avatar,side*.61,side*.61,.1)}
                 </HStack>
-                <HStack padding={8}><Text font={15} fontWeight="bold" lineLimit={1} foregroundStyle="label" minScaleFactor={.8} padding={{horizontal:9,vertical:5}} background="rgba(255,255,255,0.89)" clipShape="capsule">{m.alias||m.name}</Text></HStack>
+                <HStack padding={8}><Text {...softType(m.alias||m.name,15,"semibold")} {...nameInk(memberColor(getOrg(),"",m.name,m.alias),false)} lineLimit={1} minScaleFactor={.8} padding={{horizontal:9,vertical:5}} background="rgba(255,255,255,0.95)" clipShape="capsule" overlay={<RoundedRectangle cornerRadius={18} stroke={memberColor(getOrg(),"",m.name,m.alias)} opacity={.48} allowsHitTesting={false}/>}>{m.alias||m.name}</Text></HStack>
               </ZStack>
             </Button>)}
           </HStack>)}
@@ -704,7 +705,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
           <HStack spacing={14}>
             <ZStack padding={2} background={theme.color} clipShape="circle">{artwork(who?.photo||m.avatar,68,68,34)}</ZStack>
             <VStack spacing={5} alignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>
-              <Text font={21} lineLimit={2} minScaleFactor={.82} fontWeight="bold">{who?.name||name}</Text>
+              <Text {...softType(who?.name||name,21,"bold")} {...nameInk(theme.color,false,true)} lineLimit={2} minScaleFactor={.82}>{who?.name||name}</Text>
               <Text font={14} lineLimit={2} foregroundStyle={light}>{page?.bio?.unit||m.name}</Text>
             </VStack>
           </HStack>
@@ -721,7 +722,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
           </HStack>
         </VStack>
       {bio&&<VStack spacing={6} padding={{horizontal:18}}>
-        <Text font={17} fontWeight="bold">{m.name}</Text>
+        <Text {...softType(m.name,17,"semibold")}>{m.name}</Text>
         <Text foregroundStyle={light} multilineTextAlignment="center">{join(page?.bio?.unit,page?.bio?.debut,page?.bio?.fans)}</Text>
         {who&&<ChannelInfo key={who.id} id={who.id} initial={{id:who.id,twitter:page?.bio?.twitter}}/>}
       </VStack>}
@@ -763,7 +764,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
     const direct=info?.links||[]
     const destinations=(song?:{video:string,start:number})=><PlatformRow width={Math.min(w-40,460)} title={s.title} links={releaseLinks(direct,song)} open={platform}/>
     const text=<VStack spacing={5} alignment={wide?"leading":"center"} padding={{horizontal:18}}>
-      <Text font={wide?30:24} fontWeight="heavy" lineLimit={3} minScaleFactor={.85} multilineTextAlignment={wide?"leading":"center"}>{s.title+(s.kind==="EP"?" - EP":"")}</Text>
+      <Text {...softType(s.title+(s.kind==="EP"?" - EP":""),wide?30:24,"bold")} lineLimit={3} minScaleFactor={.85} multilineTextAlignment={wide?"leading":"center"}>{s.title+(s.kind==="EP"?" - EP":"")}</Text>
       {credit(artist,18,true,s.artist)}
       <Text font={13} foregroundStyle={light}>{join(info?.genre||s.genre,(info?.date||s.date)?.slice(0,4),info?.kind||s.kind)}</Text>
       {reading&&<ProgressView/>}
@@ -797,7 +798,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
             <Button buttonStyle="plain" accessibilityLabel={"播放 "+t.name} action={()=>playTrack(t.name,t.artist||artist,t.name===lead?leadAlias:undefined)}>
               <HStack spacing={10} frame={{maxWidth:"infinity",minHeight:54}} contentShape="rect">
                 <Text font={14} lineLimit={1} minScaleFactor={.8} foregroundStyle={light} frame={{width:22}}>{i+1}</Text>
-                <Text font={16} lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>{t.name}</Text>
+                <Text {...softType(t.name,16,"medium")} lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}}>{t.name}</Text>
                 {!!t.duration&&<Text font={13} lineLimit={1} layoutPriority={1} foregroundStyle={light}>{time(t.duration)}</Text>}
                 <Image systemName="waveform" font={15} foregroundStyle={light} frame={{width:28,height:42}}/>
               </HStack>
@@ -844,7 +845,7 @@ function App({width:w,height:h,top=0,bottom=0}:{width:number,height:number,top?:
       {member&&!chartID&&<VStack spacing={4} padding={{bottom:8}}>
         <HStack spacing={8} padding={{horizontal:14}} frame={{height:48}}>
           {controls("chevron.left","返回",returnOne,44,"clear")}
-          <Text font={17} fontWeight="bold" lineLimit={1} frame={{maxWidth:"infinity"}}>{member.alias||member.name}</Text>
+          <Text {...softType(member.alias||member.name,17,"semibold")} lineLimit={1} frame={{maxWidth:"infinity"}}>{member.alias||member.name}</Text>
           {busy?<ProgressView frame={{width:44,height:44}}/>:controls("arrow.clockwise","刷新",()=>void refresh(),44,"clear")}
         </HStack>
         <HStack spacing={0} padding={3} background={card} clipShape="capsule">

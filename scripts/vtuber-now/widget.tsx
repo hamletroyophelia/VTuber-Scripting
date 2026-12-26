@@ -1,5 +1,7 @@
 import {picture,widgetReader} from "./picture"
 import {HStack,Image,Link,Script,Spacer,Text,VStack,Widget,ZStack,useColorScheme} from "scripting"
+import {memberColor} from "./oshi"
+import {softType,nameInk} from "./typography"
 import {getOrg,orgKey,orgLabel} from "./org"
 import {matchFollowed,loadFollowed,memberChannel} from "./data"
 import {updateWidgetFeed} from "./feed"
@@ -28,7 +30,7 @@ const liveCount=lineup.filter(s=>s.isLive).length
 const rows=lineup.slice(0,5).map(s=>{
   const id=s.channel?.match(/UC[\w-]{22}/)?.[0]||memberChannel?.(s.talent)?.id
   return {
-    title:s.talent,subtitle:s.title||s.day||orgLabel(getOrg()),live:s.isLive,cover:s.thumbnail,art:s.avatar,
+    channelId:id||"",title:s.talent,subtitle:s.title||s.day||orgLabel(getOrg()),live:s.isLive,cover:s.thumbnail,art:s.avatar,
     alternate:id?"https://holodex.net/statics/channelImg/"+id+"/200.png":"",
     badge:s.isLive?"直播中":s.start&&new Date(s.start).toDateString()!==new Date(time).toDateString()?
       (new Date(s.start).getMonth()+1)+"/"+new Date(s.start).getDate()+" "+s.time:s.time||"预告",
@@ -92,7 +94,7 @@ function Content(){
   }
   function detail(row:Row,lines=1){
     return <VStack alignment="leading" spacing={2} frame={{maxWidth:"infinity",alignment:"leading"}}>
-      <Text font={lines>1?16:14} fontWeight="bold" lineLimit={1} minScaleFactor={.86} foregroundStyle={primary}>{row.title}</Text>
+      <Text {...softType(row.title,lines>1?16:14,"semibold")} lineLimit={1} minScaleFactor={.86} {...nameInk(memberColor(getOrg(),row.channelId,row.title),dark)}>{row.title}</Text>
       {!!row.subtitle&&<Text font={12} lineLimit={lines} foregroundStyle={secondary} multilineTextAlignment="leading">{row.subtitle}</Text>}
     </VStack>
   }
@@ -132,7 +134,7 @@ function Content(){
       {art(row,size,wide)}
       <VStack alignment="leading" spacing={3} frame={{maxWidth:"infinity",alignment:"leading"}}>
         <HStack spacing={6}>
-          <Text font={lead?16:14} fontWeight="bold" lineLimit={1} minScaleFactor={.82} foregroundStyle={primary}>{row.title}</Text>
+          <Text {...softType(row.title,lead?16:14,"semibold")} {...nameInk(memberColor(getOrg(),row.channelId,row.title),dark)} lineLimit={1} minScaleFactor={.82}>{row.title}</Text>
           <Spacer minLength={0}/>
           <VStack foregroundStyle={row.live?liveInk:ink} widgetAccentable>{status(row)}</VStack>
         </HStack>

@@ -1,3 +1,4 @@
+import {softType,nameInk} from "./typography"
 import {Picture} from "./picture"
 import {useColorScheme,type VirtualNode} from "scripting"
 import {memberTheme,memberColor} from "./oshi"
@@ -107,7 +108,7 @@ function RankedWorks({id,open,date,play}:{id:string,open:boolean,date:number,pla
       <HStack spacing={8} frame={{maxWidth:"infinity",height:66}} contentShape="rect">
         <WorkCover video={v}/>
         <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
-          <Text font={14} fontWeight="semibold" multilineTextAlignment="leading" lineLimit={2}>{v.title}</Text>
+          <Text {...softType(v.title,14,"semibold")} multilineTextAlignment="leading" lineLimit={2}>{v.title}</Text>
           <Text monospacedDigit font={12} lineLimit={1} minScaleFactor={.8} foregroundStyle="secondaryLabel">{compact(v.views)+" 播放 · "+v.date.slice(5).replace("-","/")}</Text>
         </VStack>
       </HStack>
@@ -195,6 +196,7 @@ function ChannelRanking({channels,changed,play,section}:{section:number,play:Ret
 }
 
 function IdolsListPage({streams,changed,play}:{play:ReturnType<typeof useVideoSheet>["play"],streams:Stream[],changed:()=>void}) {
+  const darkName=useColorScheme()==="dark"
   const [term,setTerm]=useState("")
   const [scope,setScope]=useState("全部")
   const palette=usePalette()
@@ -253,7 +255,7 @@ function IdolsListPage({streams,changed,play}:{play:ReturnType<typeof useVideoSh
               <Portrait p={p} size={46} live={active}/>
               <VStack alignment="leading" spacing={4} frame={{maxWidth:"infinity",alignment:"leading"}}>
                 <HStack spacing={5}>
-                  <Text font={15} fontWeight="bold" lineLimit={1}>{p.name}</Text>
+                  <Text {...softType(p.name,15,"semibold")} {...nameInk(memberColor(getOrg(),channelId||"",p.name),darkName)} lineLimit={1}>{p.name}</Text>
                   {likes&&<Image systemName="heart.fill" font={12} foregroundStyle="#F13457"/>}
                 </HStack>
                 <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1}>{next?.title||p.group}</Text>
@@ -278,6 +280,7 @@ const topics:Record<string,RegExp>={
 
 function StreamDetail({ stream, width, onFollowChanged }: { stream: Stream; width:number; onFollowChanged?: () => void }) {
   const viewer=useVideoSheet()
+  const darkName=useColorScheme()==="dark"
   const theme=memberTheme(getOrg(),stream.channel||memberChannel(stream.talent)?.id||"",useColorScheme()==="dark",stream.talent)
   const clipsURL = `https://holo-clips.com/watch/${stream.id}`
   return (
@@ -289,13 +292,13 @@ function StreamDetail({ stream, width, onFollowChanged }: { stream: Stream; widt
             <HStack padding={10}><StatusPill stream={stream}/></HStack>
           </ZStack>
         </Button>
-        <Text font={18} fontWeight="bold" multilineTextAlignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}} padding={{horizontal:16}}>{stream.title||stream.talent}</Text>
+        <Text {...softType(stream.title||stream.talent,18,"semibold")} multilineTextAlignment="leading" frame={{maxWidth:"infinity",alignment:"leading"}} padding={{horizontal:16}}>{stream.title||stream.talent}</Text>
         <VStack spacing={12} padding={{ horizontal: 18 }}>
           <NavigationLink destination={<IdolPage name={stream.talent} channelId={stream.channel} avatar={stream.avatar} onChanged={onFollowChanged} />} buttonStyle="plain">
             <HStack spacing={14} padding={16} frame={{ maxWidth: "infinity" }} background="secondarySystemGroupedBackground" clipShape={{ type: "rect", cornerRadius: 18, style: "continuous" }}>
               <Picture imageUrl={stream.avatar} resizable={true} scaleToFill={true} frame={{ width: 56, height: 56 }} clipShape="circle" />
               <VStack alignment="leading" spacing={4} frame={{ maxWidth: "infinity" }}>
-                <Text font={18} fontWeight="bold" foregroundStyle="label">{stream.talent}</Text>
+                <Text {...softType(stream.talent,18,"semibold")} {...nameInk(theme.color,darkName)}>{stream.talent}</Text>
                 <Text font={13} foregroundStyle="secondaryLabel">成员主页 · 关注 · 频道会员</Text>
               </VStack>
               <Image systemName="chevron.right" font={14} foregroundStyle={theme.ink} />

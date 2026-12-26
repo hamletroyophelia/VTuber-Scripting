@@ -6,7 +6,7 @@ test("Now inline viewport: no unsolicited resize, preserve player and scroll, re
  const hooks=[],effects=[],React={createElement:(type,props,...children)=>({type,props,children})}
  let cursor=0
  const setTimeout=()=>assert.fail('unexpected delayed resize')
- const api={React,VideoWindow:"window",Animation:{snappy:o=>o,easeOut:seconds=>seconds},setTimeout,Device:{isMac:false},resumeVideo:v=>v,directVideo:()=>undefined,liveEdge:()=>false,PlaybackContext:{Provider:'provider'},DragGesture:()=>({onEnded:f=>f}),useRef:current=>hooks[cursor++]??={current},useEffect:f=>effects.push(f),useState:init=>{
+ const api={React,softType:()=>({}),VideoWindow:"window",Animation:{snappy:o=>o,easeOut:seconds=>seconds},setTimeout,Device:{isMac:false},resumeVideo:v=>v,directVideo:()=>undefined,liveEdge:()=>false,PlaybackContext:{Provider:'provider'},DragGesture:()=>({onEnded:f=>f}),useRef:current=>hooks[cursor++]??={current},useEffect:f=>effects.push(f),useState:init=>{
  const i=cursor++
  if(!(i in hooks))hooks[i]=typeof init==='function'?init():init
  return [hooks[i],v=>hooks[i]=typeof v==='function'?v(hooks[i]):v]

@@ -1,3 +1,6 @@
+import {getOrg} from "./org"
+import {memberColor} from "./oshi"
+import {softType,nameInk} from "./typography"
 import {Picture} from "./picture"
 import {GlassDock,usePillDrag} from "./glassDock"
 import {MemberRoute} from "./memberRoute"
@@ -58,7 +61,7 @@ export function LiveRail({items,compact}:{items:Stream[],compact:boolean}){
             </ZStack>
             <Image systemName="waveform" font={10} fontWeight="bold" foregroundStyle="white" frame={{width:compact?14:18,height:compact?14:18}} background="#F52F59" clipShape="circle"/>
           </ZStack>
-          {!compact && <Text font={11} fontWeight="medium" lineLimit={1}>{s.talent}</Text>}
+          {!compact && <Text {...softType(s.talent,11,"medium")} lineLimit={1}>{s.talent}</Text>}
         </VStack>
       </NavigationLink>)}
     </HStack>
@@ -102,14 +105,14 @@ export function VideoCard({watch,s,changed,detail,compact,following,artist}:{wat
     <VStack alignment="leading" spacing={9} padding={{horizontal:18,vertical:13}} frame={{maxWidth:"infinity",alignment:"leading"}}>
       {!!s.topic&&!(s.title||"").toLowerCase().includes(s.topic.replace(/_/g," ").toLowerCase())&&<Text font={12} fontWeight="semibold" foregroundStyle={palette.blue} lineLimit={1}>{s.topic.replace(/_/g," ")}</Text>}
       <VideoLink id={s.id} label={"查看详情 "+s.title} detail={detail}>
-        <Text font={compact?15:16} fontWeight="bold" lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",minHeight:32,alignment:"leading"}} contentShape="rect">{s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告")}</Text>
+        <Text {...softType(s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告"),compact?15:16,"semibold")} lineLimit={2} multilineTextAlignment="leading" frame={{maxWidth:"infinity",minHeight:32,alignment:"leading"}} contentShape="rect">{s.title || s.talent+(s.isLive?" 正在直播":" 的直播预告")}</Text>
       </VideoLink>
       <HStack spacing={8}>
       <NavigationLink buttonStyle="plain" accessibilityLabel={s.talent+" 的频道"} destination={artist||detail}>
         <HStack spacing={8} frame={{maxWidth:"infinity",minHeight:44}} contentShape="rect">
         <Avatar s={s} size={compact?34:38}/>
       <VStack alignment="leading" spacing={2} frame={{maxWidth:"infinity",alignment:"leading"}}>
-        <Text font={14} fontWeight="semibold" lineLimit={1}>{s.talent}</Text>
+        <Text {...softType(s.talent,14,"semibold")} {...nameInk(memberColor(getOrg(),s.channel||"",s.talent),palette.card!=="#FFFFFF")} lineLimit={1}>{s.talent}</Text>
         <Text font={12} foregroundStyle="secondaryLabel" lineLimit={1}>{s.isLive?duration(s):untilStart(s,when)}</Text>
       </VStack>
         </HStack>
