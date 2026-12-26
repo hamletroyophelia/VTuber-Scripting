@@ -20,14 +20,14 @@
 
 ## 对照版本
 
-2026-12-26 核验了 [ScriptingApp/scripts 第 19 号合并请求](https://github.com/ScriptingApp/scripts/pull/19)及当时的[上游发布](https://github.com/ScriptingApp/scripts/releases/latest) `scripts-51884025373-1`。直接从 latest 下载的两个包均通过 ZIP 完整性检查，文件摘要与 GitHub API 公布的值相同。
+2026-12-26 核验了 [ScriptingApp/scripts 第 19 号合并请求](https://github.com/ScriptingApp/scripts/pull/19)及当时的[上游发布](https://github.com/ScriptingApp/scripts/releases/tag/scripts-51884025373-1) `scripts-51884025373-1`。直接从 latest 下载的两个包均通过 ZIP 完整性检查，文件摘要与 GitHub API 公布的值相同。
 
 | 上游脚本 | 版本 | 安装包 SHA-256 |
 |---|---|---|
 | [VTuber Now](https://github.com/ScriptingApp/scripts/releases/latest/download/vtuber-now.scripting) | 2.1.0 | `5983f05f39737ecfc44bbfd73cc6f7d4c04f9dda01c0b329b74544c97da75ee4` |
 | [VTuber Music](https://github.com/ScriptingApp/scripts/releases/latest/download/vtuber-music.scripting) | 3.1.0 | `0f7aed46586f59bdd7df31853daec165b53a7f590deb15e3d1a789f0c855e286` |
 
-下载链接会随上游发布更新。对照时个人仓库的两份 `trend.tsx` 与上述安装包逐字节相同。两份 `ranking.tsx` 只多了字体和成员配色的导入与渲染差异，排序、日期与回放逻辑相同。个人仓库原有脚本元数据保持不变。
+下载链接会随上游发布更新。交付前再次检查[后续版本](https://github.com/ScriptingApp/scripts/releases/tag/scripts-51895733555-1)，两份安装包的 SHA-256 均未改变。个人仓库的两份 `trend.tsx` 和 Music 的 `musicTrend.tsx` 与上述安装包逐字节相同。两份 `ranking.tsx` 只多了字体和成员配色的导入与渲染差异，排序、日期与回放逻辑相同。个人仓库原有脚本元数据保持不变。
 
 ## 验证范围
 
