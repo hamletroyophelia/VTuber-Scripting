@@ -3,7 +3,7 @@
 <a id="preview-011"></a>
 ## 0.1.0 → 0.1.1 覆盖升级
 
-[GitHub 预览版](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview) · [APK](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk) · [校验值](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [源码](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [本版实拍](verification/0.1.1/README.md)
+[GitHub 预览版](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) · [APK](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk) · [校验值](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [源码](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [本版实拍](verification/0.1.1/README.md)
 
 2026-12-26 在 Android SDK 官方 Android 8.0 模拟器上，以发布用 APK 验证覆盖升级。系统为 `OSR1.180418.004`，x86_64，4 KB 页。窗口为 480 × 960、240 dpi，宽 320 dp。首发安装包从上一版的公开标签重新下载。系统已装有同签名的测试构建，先用公开首发包覆盖并回读核验，再从该首发包升级。
 
@@ -170,11 +170,11 @@ adb -s "$serial" exec-out screencap -p > "$cache_dir/screen.png"
 
 ## 发布后复核
 
-从 [GitHub Release](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) 顶部的 APK 入口下载测试包。发布标签 `android-v0.1.0-preview` 指向 `94ceb26`，干净源码来自 [`91d8fbd`](https://github.com/hamletroyophelia/VTuber-Scripting/tree/91d8fbda3b6426a41f1816b7aaba5d6778f80aa5)。两次提交只相差 `android/distribution/` 下的五个文件。
+从 [GitHub Release](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.0-preview) 顶部的 APK 入口下载测试包。发布标签 `android-v0.1.0-preview` 指向 `94ceb26`，干净源码来自 [`91d8fbd`](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/91d8fbda3b6426a41f1816b7aaba5d6778f80aa5)。两次提交只相差 `android/distribution/` 下的五个文件。
 
 - Chrome 从公共发布页面下载的 APK 为 13,179,034 字节。它与版本标签下的 APK、发布前验过的 APK 以及设备回读的 `base.apk` 逐字节相同。证书和摘要见上表。
 - 逐项访问发布说明中的 18 个地址，检查图片原始字节、安装链接锚点以及下载完整性。另下载 GitHub 自动生成的两种标签归档，均含全部 30 张原图和五个发布文件。原有 Scripting 的 `main.zip` 链接有效，主分支不含 APK。
-- [单独下载的源码 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview-source.zip) 解压后有 242 个文件，逐一与发布源码提交比较。在新目录使用本地已缓存依赖构建，85 个 Gradle 任务全数执行。两份 APK 都通过签名和 16 KB 对齐检查。116 个条目的名称、顺序、数据与偏移均相同。签名块前后的文件内容分别逐字节相同，8,192 字节的签名块存在差异。
+- [单独下载的源码 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview-source.zip) 解压后有 242 个文件，逐一与发布源码提交比较。在新目录使用本地已缓存依赖构建，85 个 Gradle 任务全数执行。两份 APK 都通过签名和 16 KB 对齐检查。116 个条目的名称、顺序、数据与偏移均相同。签名块前后的文件内容分别逐字节相同，8,192 字节的签名块存在差异。
 - 在下载版源码上重跑 35 项 Rust 离线测试、1 项公开站点测试、62 项 TypeScript 与 Rust 对照、103 项 Scripting 回归和 16 项 Android 主机测试，全部通过。公开日程此时为 41 条。Lint 仍是 0 个错误和 2 个警告。
 - Android 9 从已发布的下载包覆盖安装后，通过启动器进入 Now，切换视频播放并打开艺人趋势。确认当前值与此前实拍一致。
 - 在 Android 8.0（API 26，`OSR1.180418.004`，x86_64，4 KB 页）重新使用 Chrome 下载的 APK，在 480 × 960、240 dpi 的模拟器验证最低支持版本。`pm path` 回读的文件与下载包一致。冷启动时没有导入缓存。无法连接公开站点时显示空榜，重试后进入加载状态，点停止后保留已核实的记录。UI Automator 在当前视口读到「无法连接数据源，请检查网络」与「重试」。错误栏重试按钮是 72 × 72 px（48 × 48 dp）。
@@ -197,7 +197,7 @@ adb -s "$serial" exec-out screencap -p > "$cache_dir/screen.png"
 在同一个空目录中执行。`SHA256SUMS` 包含四项。以下命令只下载并检查 APK。
 
 ```bash
-base="https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution"
+base="https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.0-preview/android/distribution"
 apk="VTuber-Now-Music-0.1.0-preview.apk"
 curl --fail --location --output "$apk" "$base/$apk"
 curl --fail --location --output SHA256SUMS "$base/SHA256SUMS"
@@ -209,12 +209,12 @@ macOS 可将最后的 `sha256sum --check -` 换成 `shasum -a 256 -c -`。校验
 <a id="compact"></a>
 ## 窄屏排版修正
 
-以下结果对应发布后的[窄屏修正提交 `534e760`](https://github.com/hamletroyophelia/VTuber-Scripting/tree/534e760afc8b502323feb488a1f16c7b8bdb63df)。上面的 `android-v0.1.0-preview` 标签、下载文件和哈希保持原样。要复现首发版请用发布说明中的独立源码 ZIP。
+以下结果对应发布后的[窄屏修正提交 `534e760`](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/534e760afc8b502323feb488a1f16c7b8bdb63df)。上面的 `android-v0.1.0-preview` 标签、下载文件和哈希保持原样。要复现首发版请用发布说明中的独立源码 ZIP。
 
 1. 在同一台 Android 8.0 模拟器上，首发包的 Music 标题只显示了「VTuber M…」。Now 的「7 天变化」中，最后一个字单独换到了第二行。
 2. 新增四项 320 dp 回归测试。其中两项在旧实现上能复现问题。首发包分别让「最新记录 · 30 天变化」和 1.6 倍字号下的「正在回放 · 7 天变化」占了两行。现在按可用宽度缩短标题和日期说明。日期旁无法并排放下三个 48 dp 按钮时，按钮整体移到下一行。
 3. [Compose 测试](app/src/test/java/dev/roy/vtuber/ComposeTest.kt)核对标题、日期、变化说明的实际行数、可见字符、行边界和省略标记，并触发播放、暂停与下一期。歌曲行按字段换行，避免播放数字和单位分开。入榜人数和筛选菜单也分组排列。主机测试共 20 项通过，包含 17 项 Compose 和 3 项 JNI。Lint 仍为 0 个错误和 2 个警告。
-4. [合入同期的 iOS 标签页和图片预览改动](https://github.com/hamletroyophelia/VTuber-Scripting/tree/e1ab13b9c65da6b168f11263d720064130d51683)后，Scripting 测试从首发版的 103 项增加到 112 项，全数通过。对照两份 TypeScript 脚本的 62 项测试也全部通过。
+4. [合入同期的 iOS 标签页和图片预览改动](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/e1ab13b9c65da6b168f11263d720064130d51683)后，Scripting 测试从首发版的 103 项增加到 112 项，全数通过。对照两份 TypeScript 脚本的 62 项测试也全部通过。
 5. 在 Android 8.0 上启用实采缓存，使用调试构建运行 AndroidJUnitRunner。页面重建、跨页面导航、榜单与分类及播放跳转三项设备测试全部通过。最后一项使用系统 ActivityMonitor 捕获两种外部跳转，校验官方域名和所选视频 ID，未获取媒体。带起始秒数的链接另在主机测试中核对。
 6. 使用相同测试证书，将主分支的 `assemblePreview` 安装到上述 Android 8.0 模拟器。APK 通过验签、16 KB ZIP 和 ELF 对齐检查，设备回读与安装文件逐字节相同。与首发版的 116 个归档项目逐项比较，只有 `classes.dex` 和 `assets/dexopt/` 下的两份配置文件发生变化。原生库、频道目录和其余文件未变。此构建仅用于本轮窄屏验证，版本代码仍为 1，文件摘要为 `855de488091ebca6659c1d967cca517b572e54dbd30259e5f459c67d44659eac`。
 

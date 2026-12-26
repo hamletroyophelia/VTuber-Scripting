@@ -4,7 +4,7 @@
 
 在 **Now** 里回放频道排行，点开艺人查看某一天的变化。在 **Music** 里跟踪每月听众、原创曲播放，按原创、翻唱或歌回找作品。
 
-[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | 功能 | iOS、iPadOS、macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
@@ -18,11 +18,11 @@
 <a id="android"></a>
 ## Android 预览版
 
-**[下载 APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview)
+**[下载 APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview)
 
-0.1.1 改进了 320 dp 窄屏和大字号下的榜单，歌曲行会把播放次数和单位放在一起。[首发版 0.1.0](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) 用户可直接覆盖安装，无需先卸载。
+0.1.1 改进了 320 dp 窄屏和大字号下的榜单，歌曲行会把播放次数和单位放在一起。[首发版 0.1.0](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.0-preview) 用户可直接覆盖安装，无需先卸载。
 
-[独立源码 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [本版实拍 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-screenshots.zip) · [升级前后对比](android/verification/0.1.1/README.md) · [验签与测试](android/TESTING.md#preview-011)。GitHub 自动生成的标签归档还包含 [android/distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.1-preview/android/distribution) 下的安装包。
+[独立源码 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [本版实拍 ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-screenshots.zip) · [升级前后对比](android/verification/0.1.1/README.md) · [验签与测试](android/TESTING.md#preview-011)。GitHub 自动生成的标签归档还包含 [android/distribution](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/android-v0.1.1-preview/android/distribution) 下的安装包。
 
 Android 8.0 及以上，支持 `arm64-v8a` 与 `x86_64`。核对 SHA-256 后打开 APK 安装。包名为 `dev.roy.vtuber`。本次使用 Android Debug 测试证书，关闭了应用调试。签名不同的版本无法直接覆盖安装，卸载会清空本地历史。
 
@@ -69,7 +69,7 @@ Android 读取 [DigitalCreators](https://digitalcreators.jp/)、[Hololive Spotif
 <a id="install"></a>
 ## 安装
 
-1. 安装 [Scripting](https://scripting.fun/)，下载并解压[仓库 ZIP](https://github.com/hamletroyophelia/VTuber-Scripting/archive/refs/heads/main.zip)。
+1. 安装 [Scripting](https://scripting.fun/)，下载并解压[仓库 ZIP](https://github.com/hamletroyophelia/VTuber-Now-Music/archive/refs/heads/main.zip)。
 2. 按下表新建同名项目，将对应目录里的全部文件和子目录复制到项目根目录。
 3. 运行 `index.tsx`，按提示配置数据源。请勿公开个人密钥。
 

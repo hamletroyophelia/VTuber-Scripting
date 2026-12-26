@@ -4,7 +4,7 @@
 
 Replay channel rankings in **Now** and open an artist’s trend at a specific date. Switch to **Music** to explore monthly listeners, original music video views, covers and karaoke streams.
 
-[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | Feature | iOS, iPadOS and macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
@@ -18,11 +18,11 @@ Replay channel rankings in **Now** and open an artist’s trend at a specific da
 <a id="android"></a>
 ## Android preview
 
-**[Download APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.1-preview)
+**[Download APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview)
 
-Version 0.1.1 improves rankings on 320 dp screens and at larger font sizes. Song rows keep view counts and units together. Install it directly over [0.1.0-preview](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) to retain app data.
+Version 0.1.1 improves rankings on 320 dp screens and at larger font sizes. Song rows keep view counts and units together. Install it directly over [0.1.0-preview](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.0-preview) to retain app data.
 
-[Source ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [Device screenshots](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-screenshots.zip) · [Before and after](android/verification/0.1.1/README.md) · [Signature and upgrade checks](android/TESTING.md#preview-011). GitHub’s automatic tag archives also contain the APK under [android/distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.1-preview/android/distribution).
+[Source ZIP](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip) · [Device screenshots](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-screenshots.zip) · [Before and after](android/verification/0.1.1/README.md) · [Signature and upgrade checks](android/TESTING.md#preview-011). GitHub’s automatic tag archives also contain the APK under [android/distribution](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/android-v0.1.1-preview/android/distribution).
 
 Requires Android 8.0 or newer on `arm64-v8a` or `x86_64`. Verify the SHA-256 checksum, then open the APK in the system installer. The preview uses Simplified Chinese UI and keeps original artist and song names. Package `dev.roy.vtuber` is signed with an Android Debug test certificate and has debugging disabled. An APK signed with another key cannot update it in place. Uninstalling erases local history.
 
@@ -69,7 +69,7 @@ After installing [Scripting](https://scripting.fun/), get [VTuber Now](https://g
 <a id="install"></a>
 ## Install
 
-1. Install [Scripting](https://scripting.fun/), then download and extract the [repository ZIP](https://github.com/hamletroyophelia/VTuber-Scripting/archive/refs/heads/main.zip).
+1. Install [Scripting](https://scripting.fun/), then download and extract the [repository ZIP](https://github.com/hamletroyophelia/VTuber-Now-Music/archive/refs/heads/main.zip).
 2. Create a project named after either script below. Copy the contents of its folder into the project root, including subfolders.
 3. Run `index.tsx` and configure your data sources. Keep personal keys private.
 

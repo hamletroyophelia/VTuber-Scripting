@@ -17,7 +17,7 @@
 
 点击外部入口时，Android 将网址交给相应的应用或浏览器。网址可能包括视频、频道、艺人 ID 和起始秒。账号、权限、播放记录和地区规则由相应平台管理。应用不会下载音频、提取音轨或读取外部播放状态。
 
-如有隐私问题可通过[项目联系入口](https://github.com/hamletroyophelia/VTuber-Scripting/issues)反馈。公开反馈请勿附带密钥、私人记录或含个人信息的截图。
+如有隐私问题可通过[项目联系入口](https://github.com/hamletroyophelia/VTuber-Now-Music/issues)反馈。公开反馈请勿附带密钥、私人记录或含个人信息的截图。
 
 ## English
 
@@ -28,4 +28,4 @@ Effective 26 December 2026 for the Android preview, package `dev.roy.vtuber`. Th
 - HTTPS requests go directly to the [listed metadata providers](README.md#data) and image hosts on the official hololive site, Holodex and `i.ytimg.com`. Providers can see the source IP, request time, client identifier and requested organization, channel, artist or work. Follows can change the order of requests. Each service applies its own policies.
 - A personal Holodex API key is optional. The app uses it only in the `X-APIKEY` header on Holodex v2 requests for channels, streams, past events and Musicdex metadata. The key remains in process memory only. Clear it in the sources sheet or end the process. Requests already in progress may finish. Cached public records remain on the device. To revoke the key, visit [Holodex](https://holodex.net/). Its [API license and warranty disclaimer](https://docs.holodex.net/#section/LICENSE) apply.
 - Tapping an external link hands a URL, sometimes containing a video, artist or channel ID and a start time, to an app or browser. The provider handles accounts, availability, playback and history. This app does not download recordings or read external playback state.
-- Reach the maintainer through the [project](https://github.com/hamletroyophelia/VTuber-Scripting/issues). Never include secrets or private records in public reports.
+- Reach the maintainer through the [project](https://github.com/hamletroyophelia/VTuber-Now-Music/issues). Never include secrets or private records in public reports.

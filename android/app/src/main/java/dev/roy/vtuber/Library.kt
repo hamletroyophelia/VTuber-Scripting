@@ -174,10 +174,10 @@ fun SourceSheet(ui: Ui, send: Send, dismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall, color = muted)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { context.openSite("https://docs.holodex.net/#section/LICENSE") }) { Text("Holodex 许可") }
-                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Scripting/tree/main/android") }) { Text("项目与数据说明") }
+                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Now-Music/tree/main/android") }) { Text("项目与数据说明") }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Scripting/blob/main/android/PRIVACY.md") }) {
+                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Now-Music/blob/main/android/PRIVACY.md") }) {
                     Text("隐私与本地记录")
                 }
                 TextButton(onClick = { licenses = true }) { Text("第三方软件许可") }
