@@ -22,6 +22,8 @@
 
 下载文件位于[本版标签的发布目录](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.0-preview/android/distribution)。GitHub 自动生成的归档中也含 APK。源代码和 30 张模拟器截图可单独下载。
 
+主分支另有发布后完成的 [320 dp 窄屏和大字号修正](android/TESTING.md#compact)。要编译与上述 APK 对应的代码，请使用发布说明中的源码 ZIP。
+
 Android 8.0 及以上，支持 `arm64-v8a` 与 `x86_64`。核对 SHA-256 后打开 APK 安装。包名为 `dev.roy.vtuber`。本次使用 Android Debug 测试证书，关闭了应用调试。签名不同的版本无法直接覆盖安装，卸载会清空本地历史。
 
 首次启动需联网。默认 Hololive 支持免密钥查看公开数据。需要其他组织、直播统计或更多演出时，在右上角「组织与数据源」输入自己的 Holodex 密钥，仅限本次进程使用。原创曲播放从首次完整采集起逐日积累，未观测到的日期不会补零。

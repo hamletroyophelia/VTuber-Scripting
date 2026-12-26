@@ -45,6 +45,8 @@
 
 ## 构建
 
+如需复现首发版，请下载[发布时的独立源码包](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Scripting/refs/tags/android-v0.1.0-preview/android/distribution/VTuber-Now-Music-0.1.0-preview-source.zip)。主分支在此基础上补充了 [320 dp 窄屏和大字号适配](TESTING.md#compact)，应用 ID 保持不变。
+
 Linux x86-64 或 macOS，Bash、JDK 17、Android SDK 命令行工具、Rust ≥ 1.88 和 Python 3。实测版本见[测试记录](TESTING.md)。先从 [Android 官方下载页](https://developer.android.com/studio#command-tools)安装命令行工具，用 [rustup](https://rustup.rs/) 安装 Rust，并按本机实际路径设置 `JAVA_HOME` 和 `ANDROID_HOME`。
 
 ```bash

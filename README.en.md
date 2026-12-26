@@ -22,6 +22,8 @@ Replay channel rankings in **Now** and open an artist’s trend at a specific da
 
 The [tagged distribution](https://github.com/hamletroyophelia/VTuber-Scripting/tree/android-v0.1.0-preview/android/distribution) contains the APK and checksums. The automatic GitHub archives also include the APK. The clean source archive and 30 emulator screenshots are available separately.
 
+The main branch includes [post-release improvements for 320 dp screens and large fonts](android/TESTING.md#compact). To build the code that shipped in the APK above, use the separate source ZIP in the release notes.
+
 Requires Android 8.0 or newer on `arm64-v8a` or `x86_64`. Verify the SHA-256 checksum, then open the APK in the system installer. The preview uses Simplified Chinese UI and keeps original artist and song names. Package `dev.roy.vtuber` is signed with an Android Debug test certificate and has debugging disabled. An APK signed with another key cannot update it in place. Uninstalling erases local history.
 
 The app needs a network connection on first use. Public Hololive sources work without a key. For additional organizations, stream statistics and more performances, enter your personal Holodex key in the top-right menu. The key stays in process memory. Original MV totals begin on the first complete collection. Missing dates stay empty.

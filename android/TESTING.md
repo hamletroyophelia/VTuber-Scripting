@@ -149,6 +149,25 @@ awk -v file="$apk" '$2==file' SHA256SUMS | sha256sum --check -
 
 macOS 可将最后的 `sha256sum --check -` 换成 `shasum -a 256 -c -`。校验值用于发现下载损坏，签名证书另用 `apksigner` 核对。
 
+<a id="compact"></a>
+## 窄屏排版修正
+
+以下结果对应发布后的[窄屏修正提交 `534e760`](https://github.com/hamletroyophelia/VTuber-Scripting/tree/534e760afc8b502323feb488a1f16c7b8bdb63df)。上面的 `android-v0.1.0-preview` 标签、下载文件和哈希保持原样。要复现首发版请用发布说明中的独立源码 ZIP。
+
+1. 在同一台 Android 8.0 模拟器上，首发包的 Music 标题只显示了「VTuber M…」。Now 的「7 天变化」中，最后一个字单独换到了第二行。
+2. 新增四项 320 dp 回归测试。其中两项在旧实现上能复现问题。首发包分别让「最新记录 · 30 天变化」和 1.6 倍字号下的「正在回放 · 7 天变化」占了两行。现在按可用宽度缩短标题和日期说明。日期旁无法并排放下三个 48 dp 按钮时，按钮整体移到下一行。
+3. [Compose 测试](app/src/test/java/dev/roy/vtuber/ComposeTest.kt)核对标题、日期、变化说明的实际行数、可见字符、行边界和省略标记，并触发播放、暂停与下一期。歌曲行按字段换行，避免播放数字和单位分开。入榜人数和筛选菜单也分组排列。主机测试共 20 项通过，包含 17 项 Compose 和 3 项 JNI。Lint 仍为 0 个错误和 2 个警告。
+4. [合入同期的 iOS 标签页和图片预览改动](https://github.com/hamletroyophelia/VTuber-Scripting/tree/e1ab13b9c65da6b168f11263d720064130d51683)后，Scripting 测试从首发版的 103 项增加到 112 项，全数通过。对照两份 TypeScript 脚本的 62 项测试也全部通过。
+5. 在 Android 8.0 上启用实采缓存，使用调试构建运行 AndroidJUnitRunner。页面重建、跨页面导航、榜单与分类及播放跳转三项设备测试全部通过。最后一项使用系统 ActivityMonitor 捕获两种外部跳转，校验官方域名和所选视频 ID，未获取媒体。带起始秒数的链接另在主机测试中核对。
+6. 使用相同测试证书，将主分支的 `assemblePreview` 安装到上述 Android 8.0 模拟器。APK 通过验签、16 KB ZIP 和 ELF 对齐检查，设备回读与安装文件逐字节相同。与首发版的 116 个归档项目逐项比较，只有 `classes.dex` 和 `assets/dexopt/` 下的两份配置文件发生变化。原生库、频道目录和其余文件未变。此构建仅用于本轮窄屏验证，版本代码仍为 1，文件摘要为 `855de488091ebca6659c1d967cca517b572e54dbd30259e5f459c67d44659eac`。
+
+| 修正后 Now | 修正后 Music | 分类与播放次数 | 1.6 倍字号 |
+|:---:|:---:|:---:|:---:|
+| [<img src="verification/compact-now.png" width="185" alt="Now 标题、视频播放与回放日期">](verification/compact-now.png) | [<img src="verification/compact-music.png" width="185" alt="Music 标题与 30 天变化同屏">](verification/compact-music.png) | [<img src="verification/compact-songs.png" width="185" alt="歌曲播放次数与单位同一行">](verification/compact-songs.png) | [<img src="verification/compact-large.png" width="185" alt="大字号下的统计范围与回放操作">](verification/compact-large.png) |
+
+在 1.6 倍字号下，[向上滚动查看完整榜单行](verification/compact-large-list.png)。UI Automator 读取到「第1名，星街すいせい，每月听众976,173，30天变化+159,630」。上一期、回放按钮和两个筛选按钮的可点击区域高度均为 72 px（48 dp）。
+
+
 ## 尚未覆盖
 
 - 尚未在实体 ARM64 手机上实测。模拟器采用 CPU 转译，Android 15 初次启动时系统组件曾出现无响应提示，不据此估计真实设备性能。
