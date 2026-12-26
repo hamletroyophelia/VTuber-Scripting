@@ -1,8 +1,60 @@
-# VTuber Scripting
+# VTuber Now & Music
 
-[中文](README.md) · [Install](#install) · [Now](#now-gallery) · [Music](#music-gallery) · [Projects and components](#credits)
+[中文](README.md) · [Android download](#android) · [Install Scripting editions](#install) · [Android screenshots](#android-gallery) · [Now](#now-gallery) · [Music](#music-gallery) · [Projects and components](#credits)
 
-[![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+Replay channel rankings in **Now** and open an artist’s trend at a specific date. Switch to **Music** to explore monthly listeners, original music video views, covers and karaoke streams.
+
+[![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
+
+| Feature | iOS, iPadOS and macOS · Scripting | Android · Rust + Compose |
+|---|---|---|
+| Entry points | Separate Now and Music scripts | One app with four destinations |
+| Now rankings and trends | Subscribers, views, 7-day and 30-day changes, stream statistics | Channel totals, changes and replay. Stream statistics require Holodex |
+| Music rankings and trends | Monthly listeners, total original MV views and 30-day changes | Same measures plus a separate follower series |
+| Artists and songs | Profiles, releases, originals, covers, karaoke and all works | Cross-linked trends, song filters, releases, follows and recent selections |
+| Live streams and playback | Schedule, archives, clips and foreground player | Live and upcoming events, persistent selection bar and official playback links |
+| System features | Widgets, stream alerts and a Mac menu bar view, depending on platform | Adaptive navigation, system theme and dynamic colors on Android 12+. No widgets or notifications yet |
+
+<a id="android"></a>
+## Android preview
+
+**[Download APK · 0.1.0-preview](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/VTuber-Now-Music-0.1.0-preview.apk)** · [SHA256SUMS](https://github.com/hamletroyophelia/VTuber-Scripting/releases/download/android-v0.1.0-preview/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Scripting/releases/tag/android-v0.1.0-preview)
+
+Requires Android 8.0 or newer on `arm64-v8a` or `x86_64`. Verify the SHA-256 checksum, then open the APK in the system installer. The preview uses Simplified Chinese UI and keeps original artist and song names. Package `dev.roy.vtuber` is signed with an Android Debug test certificate and has debugging disabled. An APK signed with another key cannot update it in place. Uninstalling erases local history.
+
+The app needs a network connection on first use. Public Hololive sources work without a key. For additional organizations, stream statistics and more performances, enter your personal Holodex key in the top-right menu. The key stays in process memory. Original MV totals begin on the first complete collection. Missing dates stay empty.
+
+<a id="android-gallery"></a>
+### Android screenshots
+
+These unedited captures are from the installed preview on an Android 9 x86_64 emulator at 720 × 1560. The cloud emulator could not reach all sources directly. The Rust client collected real public metadata on the host and loaded its cache onto the test device. Dates and coverage are shown in each chart. The APK ships without these rankings. A drawn record icon appears when artwork is unavailable.
+
+| Now · channel views | Now · artist trend | Music · monthly listeners | Music · artist trend |
+|:---:|:---:|:---:|:---:|
+| <a href="android/screenshots/now-rank.png"><img src="android/screenshots/now-rank.png" alt="Now · channel views" width="208"></a> | <a href="android/screenshots/now-trend.png"><img src="android/screenshots/now-trend.png" alt="Now · artist trend" width="208"></a> | <a href="android/screenshots/music-rank.png"><img src="android/screenshots/music-rank.png" alt="Music · monthly listeners" width="208"></a> | <a href="android/screenshots/music-trend.png"><img src="android/screenshots/music-trend.png" alt="Music · artist trend" width="208"></a> |
+
+| Originals and filters | Karaoke | Playback links | Mini player |
+|:---:|:---:|:---:|:---:|
+| <a href="android/screenshots/music-songs.png"><img src="android/screenshots/music-songs.png" alt="Originals and filters" width="208"></a> | <a href="android/screenshots/music-karaoke.png"><img src="android/screenshots/music-karaoke.png" alt="Karaoke" width="208"></a> | <a href="android/screenshots/play-options.png"><img src="android/screenshots/play-options.png" alt="Playback links" width="208"></a> | <a href="android/screenshots/mini-player.png"><img src="android/screenshots/mini-player.png" alt="Mini player" width="208"></a> |
+
+[More screenshots](android/screenshots) · [Verification](android/TESTING.md) · [Design and component references](android/REFERENCES.md)
+
+### Build from source
+
+Use Linux or macOS with JDK 17, Rust 1.88+, Android SDK 35, Build Tools 35.0.0 and NDK 28.2.13676358. Set `JAVA_HOME` and `ANDROID_HOME`. See the [Android guide](android/README.md) for the SDK installation commands.
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cd android
+./gradlew :app:assemblePreview
+./tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
+```
+
+Android reads public metadata from [DigitalCreators](https://digitalcreators.jp/), [Hololive Spotify Stats](https://holo-spotify-stats.jirikunes.eu/), [VTUBER CHART LOG](https://vtuber.lunaety.com/), official hololive pages and optionally [Holodex](https://docs.holodex.net/#section/LICENSE). Playback stays with the original platform. This is an independent project. Rights to images and works remain with their respective owners. Components keep their own licenses. There is no repository-wide license grant. [Data and caching](android/README.md#data) · [Privacy](android/PRIVACY.md#english) · [Android licenses](android/app/src/main/assets/third-party.txt) · [Scripting notices](THIRD_PARTY_NOTICES.md)
+
+## Scripting for iOS, iPadOS and macOS
+
+After installing [Scripting](https://scripting.fun/), get [VTuber Now](https://github.com/ScriptingApp/scripts/releases/latest/download/vtuber-now.scripting) and [VTuber Music](https://github.com/ScriptingApp/scripts/releases/latest/download/vtuber-music.scripting) from upstream. Versions checked on 26 December 2026 were Now 2.1.0 and Music 3.1.0. The independently maintained source folders, tags and original manual installation steps are preserved here. Local script versions may differ from upstream.
 
 <a id="install"></a>
 ## Install
